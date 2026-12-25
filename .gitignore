@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.tmp
+.env
+
+# 本機 DB 同快取（GitHub Actions runner 每次重建；日線 cache 用 actions/cache）
+data/app.db
+data/app.db-*
+data/cache/
+data/reference/
+data/universe_hkex_main_board.csv
+data/prewarm_failed.csv
+data/cache_stats.json
+data/rules_updated.xlsx
+data/rules_new_tmp.xlsx
+
+# 舊本機輸出／截圖
+output/
+
+# 系統檔
+Thumbs.db
+desktop.ini

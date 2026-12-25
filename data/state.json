@@ -1,0 +1,11 @@
+{
+ "version": 1,
+ "updated_at": null,
+ "last_notified_trade_date": null,
+ "last_notified_run_id": null,
+ "last_notified_at": null,
+ "notified_signal_keys": [],
+ "last_scan_date": null,
+ "last_scan_status": null,
+ "last_scan_message": null
+}

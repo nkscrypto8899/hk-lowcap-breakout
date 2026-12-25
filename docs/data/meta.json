@@ -1,0 +1,50 @@
+{
+ "latest_trade_date": "2026-12-24",
+ "dashboard_url": "",
+ "github_repo": "",
+ "generated_by": "backend/daily_job.py",
+ "source_order": "tencent_sina",
+ "cache": {
+  "files": 1767,
+  "rows": 1205065,
+  "latest_date": "2026-12-24",
+  "earliest_date": "2023-12-19",
+  "by_source": {
+   "tencent_sina_qfq": 1758,
+   "futu_legacy": 9
+  },
+  "updated_at": "2026-12-24T20:56:33+08:00"
+ },
+ "settings": {
+  "data_source_order": "tencent_sina",
+  "market": "HK",
+  "mainboard_only": true,
+  "min_market_cap_hkd": 0.0,
+  "max_market_cap_hkd": 300000000.0,
+  "min_avg_turnover_hkd": 0.0,
+  "min_price_hkd": 0.0,
+  "history_years": 3,
+  "max_candidates_per_scan": 0,
+  "kline_batch_pause_sec": 0.6,
+  "auto_scan_enabled": true,
+  "scan_hour": 20,
+  "scan_minute": 30,
+  "timezone": "Asia/Hong_Kong"
+ },
+ "ok": true,
+ "generated_at": "2026-12-25T06:42:59+00:00",
+ "generated_at_hkt": "2026-12-25 14:42 HKT",
+ "latest_run": {
+  "started_at": "2026-12-24T12:30:00+00:00",
+  "finished_at": "2026-12-24T12:56:33+00:00",
+  "status": "partial",
+  "trigger_type": "scheduled",
+  "universe_count": 2442,
+  "market_cap_matched_count": 1756,
+  "scanned_count": 1755,
+  "signal_count": 15,
+  "error_count": 0,
+  "message": "掃描完成：候選 1756 隻（快取 584、新下載 1171），失敗 1 隻，日線過舊（停牌／無最新成交）584 隻，訊號 15 個（策略 2 個）。",
+  "id": 1
+ }
+}

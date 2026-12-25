@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>掃描規則使用指南｜HK Low-Cap Breakout Screener</title>
+<style>
+  :root { --bg:#f5f7fa; --card:#fff; --text:#1f2933; --muted:#5b6b7b; --primary:#1f4e79; --accent:#2e6da4; --border:#d9e2ec; --code-bg:#eef3f8; --warn-bg:#fff6e5; --warn-border:#f0c36d; --ok-bg:#eaf7ec; --ok-border:#9bd3a4; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Microsoft JhengHei","PingFang HK",sans-serif; line-height:1.65; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 22px 60px; }
+  h1 { color: var(--primary); font-size: 28px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin-bottom: 18px; font-size: 14px; }
+  nav.toc { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; }
+  nav.toc strong { display:block; margin-bottom:6px; color: var(--primary); }
+  nav.toc a { color: var(--accent); text-decoration: none; margin-right: 14px; font-size: 14px; white-space: nowrap; display:inline-block; padding:2px 0; }
+  nav.toc a:hover { text-decoration: underline; }
+  section.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  h2 { color: var(--primary); font-size: 20px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid #e6eef6; }
+  h3 { color: var(--primary); font-size: 16px; margin: 18px 0 8px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0 10px; padding-left: 22px; }
+  li { margin: 3px 0; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  pre { background: #0f1a26; color: #dbe9f7; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0 14px; }
+  th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #eef4fa; color: var(--primary); }
+  tr:nth-child(even) td { background: #fbfdff; }
+  .note { background: var(--warn-bg); border: 1px solid var(--warn-border); padding: 10px 12px; border-radius: 8px; margin: 10px 0; font-size: 14px; }
+  .ok { background: var(--ok-bg); border: 1px solid var(--ok-border); padding: 10px 12px; border-radius: 8px; margin: 10px 0; font-size: 14px; }
+  .step { display:inline-block; background: var(--primary); color:#fff; border-radius: 50%; width: 24px; height: 24px; line-height: 24px; text-align:center; font-weight:700; margin-right: 6px; font-size: 13px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .tag { display:inline-block; background:#e8eef5; color:var(--primary); border-radius: 12px; padding: 1px 9px; font-size: 12px; margin-right: 4px; }
+  footer { color: var(--muted); font-size: 12px; text-align:center; margin-top: 24px; }
+  @media print { body { background:#fff; } .wrap { max-width: none; padding: 0; } section.card { box-shadow:none; break-inside: avoid; } nav.toc { break-inside: avoid; } pre { white-space: pre-wrap; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>掃描規則使用指南</h1>
+  <div class="sub">HK Low-Cap Breakout Screener｜改參數、加條件、整新策略都唔使改程式。最後更新：2026-12-23</div>
+
+  <nav class="toc">
+    <strong>目錄</strong>
+    <a href="#quick">1. 最快上手</a>
+    <a href="#edit">2. 改策略參數</a>
+    <a href="#new">3. 整一個新策略</a>
+    <a href="#logic">4. 條件組合邏輯</a>
+    <a href="#types">5. 所有條件類型＋參數表</a>
+    <a href="#enable">6. 啟用／停用／刪除</a>
+    <a href="#errors">7. 匯入與常見錯誤</a>
+    <a href="#example">8. 01851 實例（成交量穩定）</a>
+    <a href="#notes">9. 注意事項</a>
+  </nav>
+
+  <section class="card" id="quick">
+    <h2>1. 最快上手（3 步）</h2>
+    <ol>
+      <li><span class="step">1</span>用 Excel 打開 <code>hk-lowcap-breakout\data\rules.xlsx</code>，改「策略」或「條件」工作表，然後儲存（Ctrl+S）。</li>
+      <li><span class="step">2</span>去 Dashboard（<code>http://127.0.0.1:8000</code>）→「<b>規則</b>」分頁 → 按「<b>重新載入 rules.xlsx</b>」（或按「上傳 Excel」揀你啱啱改好嘅檔）。<br><span class="muted">成功會顯示「已重新載入：策略 N 個、啟用條件 M 條」；有錯會保留上一版有效規則並列出錯誤。</span></li>
+      <li><span class="step">3</span>去「今日/最近訊號」→ 按「<b>手動掃描</b>」→ 掃完喺「策略」下拉揀你個策略就見到結果。</li>
+    </ol>
+    <div class="ok">小貼士：「規則」分頁嘅「<b>下載 Excel 範本</b>」會用你目前 DB 嘅策略生成一份新 Excel（包含所有最新條件類型同「說明」工作表），唔肯定格式時可以下載嚟對照。</div>
+  </section>
+
+  <section class="card" id="edit">
+    <h2>2. 改策略參數</h2>
+    <p>「條件」工作表每一行 = 一個條件。想改門檻，只需改該行最右邊嘅「<b>參數</b>」欄，其他欄唔好郁。</p>
+    <h3>例子：改 <code>volume_stable</code> 策略</h3>
+    <p>打開「條件」工作表，搵到 <code>策略ID = volume_stable</code>、<code>條件類型 = volume_stability</code> 嗰行，原本參數：</p>
+    <pre>lookback_months=1; include_current_month=N; drop_lowest_days=2; deviation_pct=30%; min_stable_ratio=60%; max_outlier_days=5; min_days_per_month=10</pre>
+    <table>
+      <tr><th>想改咩</th><th>改邊個參數</th><th>例子</th></tr>
+      <tr><td>更嚴格「差不多」</td><td><code>deviation_pct</code></td><td><code>30%</code> → <code>20%</code>（每日成交量要喺中位數 ±20% 內）</td></tr>
+      <tr><td>容許多啲例外日</td><td><code>max_outlier_days</code></td><td><code>5</code> → <code>6</code>（<code>31</code> 等於不限）</td></tr>
+      <tr><td>要更多日子穩定</td><td><code>min_stable_ratio</code></td><td><code>60%</code> → <code>75%</code></td></tr>
+      <tr><td>撇除多一日低成交</td><td><code>drop_lowest_days</code></td><td><code>2</code> → <code>3</code></td></tr>
+      <tr><td>睇多幾個月</td><td><code>lookback_months</code></td><td><code>1</code> → <code>3</code></td></tr>
+      <tr><td>包埋當月至今</td><td><code>include_current_month</code></td><td><code>N</code> → <code>Y</code></td></tr>
+      <tr><td>平均換手率下限</td><td>改 <code>avg_turnover</code> 行嘅 <code>min_avg_pct</code></td><td><code>0.05%</code> → <code>0.06%</code>（規則用嚴格「大於」）</td></tr>
+      <tr><td>平均換手率上限</td><td><code>max_avg_pct</code></td><td><code>0.12%</code> → <code>0.10%</code>；填 <code>0</code> = 不限</td></tr>
+      <tr><td>市值上限</td><td>改 <code>market_cap</code> 行嘅 <code>max</code></td><td><code>50億</code> → <code>30億</code>（亦可寫 <code>3000000000</code>）</td></tr>
+    </table>
+    <h3>參數寫法規則</h3>
+    <ul>
+      <li>格式：<code>key=value; key=value</code>（分號分隔；中文全形分號「；」或換行都得）。</li>
+      <li><b>百分比</b>（pct 類參數）：可以寫 <code>30%</code> 或 <code>0.30</code>（唔寫 <code>%</code> 而數字大過 1 會當百分比，例如 <code>30</code> = 30%）。</li>
+      <li><b>金額</b>（hkd 類）：可以寫 <code>50億</code>、<code>500萬</code>、<code>3,000,000</code> 或 <code>3000000000</code>。</li>
+      <li><b>倍數</b>：<code>2</code> 或 <code>2x</code> 都得。</li>
+      <li><b>係／否</b>：<code>Y</code> / <code>N</code>（<code>true/false</code>、<code>是/否</code> 都接受）。</li>
+      <li>漏寫某個參數 = 用該條件類型嘅預設值（可睇 Excel「說明」工作表或本指南第 5 節）。</li>
+      <li>打錯參數名（例如 <code>deviation</code> 漏咗 <code>_pct</code>）會報錯，唔會靜靜地當預設值。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="new">
+    <h2>3. 整一個新策略</h2>
+    <p>一個「策略」= 「策略」工作表一行 ＋「條件」工作表至少一行（相同策略ID）。每次掃描會執行所有「啟用 = Y」嘅策略，各策略冷卻期獨立計，訊號會標明策略名。</p>
+    <h3>步驟</h3>
+    <ol>
+      <li>「<b>策略</b>」工作表最底加一行：
+        <table>
+          <tr><th>策略ID</th><th>策略名稱</th><th>啟用</th><th>組間邏輯</th><th>冷卻期(日)</th><th>備註</th></tr>
+          <tr><td><code>momentum20</code></td><td>20 日動能</td><td><code>Y</code></td><td><code>OR</code></td><td><code>5</code></td><td>我自己加嘅策略</td></tr>
+        </table>
+        <span class="muted">策略ID 只可用英文字母、數字、底線；不可同其他策略重複。暫時唔想跑就填 <code>N</code>。</span>
+      </li>
+      <li>「<b>條件</b>」工作表加一行（或幾行）相同策略ID：
+        <table>
+          <tr><th>策略ID</th><th>組別</th><th>順序</th><th>條件類型</th><th>參數</th><th>啟用</th><th>備註</th></tr>
+          <tr><td><code>momentum20</code></td><td><code>A</code></td><td><code>1</code></td><td><code>market_cap</code></td><td><code>min=0; max=5億</code></td><td><code>Y</code></td><td>市值 0–50 億</td></tr>
+          <tr><td><code>momentum20</code></td><td><code>A</code></td><td><code>2</code></td><td><code>momentum</code></td><td><code>days=20; min_pct=10%; max_pct=0</code></td><td><code>Y</code></td><td>20 日升 >10%</td></tr>
+        </table>
+      </li>
+      <li>儲存 Excel →「規則」分頁按「<b>重新載入 rules.xlsx</b>」→ 見到新策略就成功。</li>
+      <li>按「手動掃描」，訊號頁策略下拉會多咗「20 日動能」。</li>
+    </ol>
+    <h3>更多可直接複製嘅例子</h3>
+    <p><b>例 A：成交穩定 + 動能（兩個條件都要通過，放同一組 A）</b></p>
+    <table>
+      <tr><th>策略ID</th><th>組別</th><th>順序</th><th>條件類型</th><th>參數</th><th>啟用</th></tr>
+      <tr><td><code>stable_momentum</code></td><td><code>A</code></td><td><code>1</code></td><td><code>market_cap</code></td><td><code>min=0; max=5億</code></td><td><code>Y</code></td></tr>
+      <tr><td><code>stable_momentum</code></td><td><code>A</code></td><td><code>2</code></td><td><code>volume_stability</code></td><td><code>lookback_months=1; drop_lowest_days=2; deviation_pct=30%; min_stable_ratio=60%; max_outlier_days=5; min_days_per_month=10; include_current_month=N</code></td><td><code>Y</code></td></tr>
+      <tr><td><code>stable_momentum</code></td><td><code>A</code></td><td><code>3</code></td><td><code>avg_turnover</code></td><td><code>lookback_months=1; min_avg_pct=0.05%; max_avg_pct=0.12%; min_days_per_month=10; include_current_month=N</code></td><td><code>Y</code></td></tr>
+      <tr><td><code>stable_momentum</code></td><td><code>A</code></td><td><code>4</code></td><td><code>momentum</code></td><td><code>days=20; min_pct=10%; max_pct=0</code></td><td><code>Y</code></td></tr>
+    </table>
+    <p><b>例 B：任何一組條件中（組間 OR）</b> — 策略「組間邏輯」填 <code>OR</code>；A 組 = 成交穩定策略，B 組 = 動能策略。只要 A 組全中 <u>或</u> B 組全中，就會出訊號。</p>
+    <p><b>例 C：所有組別都要中（組間 AND）</b> — 策略「組間邏輯」填 <code>AND</code>；A 組全中 <u>而且</u> B 組全中才出訊號。</p>
+    <div class="note">同一「策略ID」+ 同一「組別」內：所有啟用條件要<b>全部通過（AND）</b>。唔同「組別」之間就跟策略嘅「組間邏輯」（OR 或 AND）。最簡單一律用組別 <code>A</code> 就等於全部條件 AND。</div>
+  </section>
+
+  <section class="card" id="logic">
+    <h2>4. 條件組合邏輯</h2>
+    <table>
+      <tr><th>欄位</th><th>意思</th></tr>
+      <tr><td>策略ID</td><td>對應「策略」工作表嘅策略ID；兩張表要完全一樣（大小寫、空格都要一致）。</td></tr>
+      <tr><td>組別</td><td>例如 <code>A</code>、<code>B</code>。同一組內全部條件 AND；唔同組按策略「組間邏輯」OR/AND。</td></tr>
+      <tr><td>順序</td><td>只影響執行及顯示次序（及訊號原因嘅摘要），唔影響邏輯。</td></tr>
+      <tr><td>條件類型</td><td>見第 5 節，必須係 8 種之一。</td></tr>
+      <tr><td>參數</td><td><code>key=value; key=value</code>，唔填用預設。</td></tr>
+      <tr><td>啟用</td><td><code>Y</code> 先會參與；<code>N</code> 保留但略過。</td></tr>
+    </table>
+    <p><b>預篩優化：</b>只用行情快照嘅條件（<code>market_cap</code>、<code>price_range</code>、<code>turnover_min</code>）會喺讀日線之前先篩股票，所以建議每個策略都放一個 <code>market_cap</code> 條件，掃描會快好多。</p>
+  </section>
+
+  <section class="card" id="types">
+    <h2>5. 所有條件類型＋參數表</h2>
+
+    <h3><code>market_cap</code> — 市值範圍 <span class="tag">行情快照</span></h3>
+    <table>
+      <tr><th>參數</th><th>預設</th><th>意思</th></tr>
+      <tr><td><code>min</code></td><td><code>0</code></td><td>市值下限（HKD，可寫 3億）</td></tr>
+      <tr><td><code>max</code></td><td><code>300000000</code></td><td>市值上限（HKD，<code>0</code> = 不限；<code>50億</code> = 5000000000）</td></tr>
+    </table>
+
+    <h3><code>price_range</code> — 股價範圍 <span class="tag">行情快照</span></h3>
+    <table>
+      <tr><th>參數</th><th>預設</th><th>意思</th></tr>
+      <tr><td><code>min</code></td><td><code>0</code></td><td>現價下限（HKD）</td></tr>
+      <tr><td><code>max</code></td><td><code>0</code></td><td>現價上限（HKD，<code>0</code> = 不限）</td></tr>
+    </table>
+
+    <h3><code>turnover_min</code> — 最低成交額 <span class="tag">行情快照</span></h3>
+    <table>
+      <tr><th>參數</th><th>預設</th><th>意思</th></tr>
+      <tr><td><code>min</code></td><td><code>0</code></td><td>當日成交額下限（HKD，<code>0</code> = 不限；<code>500萬</code>）</td></tr>
+    </table>
+
+    <h3><code>breakout</code> — 橫行盤整 + 放量突破 <span class="tag">日線</span></h3>
+    <table>
+      <tr><th>參數</th><th>預設</th><th>意思</th></tr>
+      <tr><td><code>consolidation_days</code></td><td><code>20</code></td><td>盤整窗口交易日數</td></tr>
+      <tr><td><code>range_pct_max</code></td><td><code>15%</code></td><td>盤整區間（最高－最低）÷ 最低 上限</td></tr>
+      <tr><td><code>breakout_buffer_pct</code></td><td><code>1%</code></td><td>收市價要高出區間上沿幾多才當突破</td></tr>
+      <tr><td><code>volume_lookback_days</code></td><td><code>20</code></td><td>成交量對比過去幾多日平均</td></tr>
+      <tr><td><code>volume_multiplier</code></td><td><code>2</code></td><td>最新成交量要幾多倍平均</td></tr>
+    </table>
+
+    <h3><code>momentum</code> — N 日升跌幅 <span class="tag">日線</span></h3>
+    <table>
+      <tr><th>參數</th><th>預設</th><th>意思</th></tr>
+      <tr><td><code>days</code></td><td><code>20</code></td><td>回看交易日數</td></tr>
+      <tr><td><code>min_pct</code></td><td><code>10%</code></td><td>升跌幅下限（可負數，例如 <code>-10%</code>）</td></tr>
+      <tr><td><code>max_pct</code></td><td><code>0</code></td><td>升跌幅上限（<code>0</code> = 不限）</td></tr>
+    </table>
+
+    <h3><code>volume_spike</code> — 成交量倍數（量比） <span class="tag">日線</span></h3>
+    <table>
+      <tr><th>參數</th><th>預設</th><th>意思</th></tr>
+      <tr><td><code>lookback_days</code></td><td><code>20</code></td><td>對比之前幾多日平均成交量</td></tr>
+      <tr><td><code>min_ratio</code></td><td><code>2</code></td><td>最新成交量 ÷ 平均 ≥ 此倍數</td></tr>
+      <tr><td><code>max_ratio</code></td><td><code>0</code></td><td>倍數上限（<code>0</code> = 不限）</td></tr>
+    </table>
+
+    <h3><code>volume_stability</code> — 成交量穩定（每日成交量水平） <span class="tag">快照 + 日線</span></h3>
+    <p>按每個曆月（1 號至最後交易日）計：先撇除成交量最低嘅指定日數，再用剩餘交易日中位成交量做「水平」，睇有幾多日成交維持在中位數 ±偏差% 內。</p>
+    <table>
+      <tr><th>參數</th><th>預設</th><th>意思</th></tr>
+      <tr><td><code>lookback_months</code></td><td><code>1</code></td><td>回看 N 個曆月；每個月都要通過</td></tr>
+      <tr><td><code>include_current_month</code></td><td><code>N</code></td><td><code>N</code> = 只用最近 N 個完整曆月；<code>Y</code> = 包括最後交易日所屬月份至今</td></tr>
+      <tr><td><code>drop_lowest_days</code></td><td><code>2</code></td><td>每月先撇除成交量最低 N 日（建議 2–3）</td></tr>
+      <tr><td><code>deviation_pct</code></td><td><code>30%</code></td><td>每日成交量要喺中位數 <code>±30%</code>（即 70%–130%）內才算穩定日</td></tr>
+      <tr><td><code>min_stable_ratio</code></td><td><code>60%</code></td><td>剩餘交易日中，穩定日最少佔幾多比例（20 日約 ≥12 日）</td></tr>
+      <tr><td><code>max_outlier_days</code></td><td><code>5</code></td><td>穩定日以外最多容許幾多「特別日」（<code>31</code> 等於不限；<code>0</code> = 唔准例外）</td></tr>
+      <tr><td><code>min_days_per_month</code></td><td><code>10</code></td><td>該月少於此交易日數當不合格（<code>0</code> = 不要求）</td></tr>
+    </table>
+    <p class="muted">例：<code>lookback_months=1; drop_lowest_days=2; deviation_pct=30%; min_stable_ratio=60%; max_outlier_days=5; min_days_per_month=10; include_current_month=N</code></p>
+
+    <h3><code>avg_turnover</code> — 每月平均換手率 <span class="tag">快照 + 日線</span></h3>
+    <p>每月平均每日換手率 =（該月總成交量 ÷ 該月交易日數）÷ 已發行總股本 × 100%。<b>下限用嚴格「大於」</b>（等於 0.05% 不算通過）。用全部交易日計，唔會撇除最低成交量日。</p>
+    <table>
+      <tr><th>參數</th><th>預設</th><th>意思</th></tr>
+      <tr><td><code>lookback_months</code></td><td><code>1</code></td><td>回看 N 個曆月；每個月都要通過</td></tr>
+      <tr><td><code>include_current_month</code></td><td><code>N</code></td><td><code>N</code> = 只用最近 N 個完整曆月；<code>Y</code> = 包括當月至今</td></tr>
+      <tr><td><code>min_avg_pct</code></td><td><code>0.05%</code></td><td>平均每日換手率要 <b>嚴格大於</b> 此值（<code>0</code> = 不限）</td></tr>
+      <tr><td><code>max_avg_pct</code></td><td><code>0.12%</code></td><td>平均每日換手率上限（0.1% 高一點也可以；<code>0</code> = 不限）</td></tr>
+      <tr><td><code>min_days_per_month</code></td><td><code>10</code></td><td>該月少於此交易日數當不合格（<code>0</code> = 不要求）</td></tr>
+    </table>
+    <p class="muted">例：<code>lookback_months=1; min_avg_pct=0.05%; max_avg_pct=0.12%; min_days_per_month=10; include_current_month=N</code></p>
+  </section>
+
+  <section class="card" id="enable">
+    <h2>6. 啟用／停用／刪除</h2>
+    <table>
+      <tr><th>想做嘅事</th><th>做法</th></tr>
+      <tr><td>暫時停用一個策略</td><td>「策略」工作表該行「啟用」改 <code>N</code>，重新載入。</td></tr>
+      <tr><td>暫時停用策略入面一個條件</td><td>「條件」工作表該行「啟用」改 <code>N</code>，重新載入。</td></tr>
+      <tr><td>刪除一個條件</td><td>刪除「條件」工作表該行。</td></tr>
+      <tr><td>刪除一個策略</td><td>刪除「策略」工作表該行，並刪除「條件」工作表所有相同策略ID嘅行。</td></tr>
+      <tr><td>複製策略改參數</td><td>複製「策略」一行改新策略ID（例如 <code>volume_stable_2</code>），再複製相關「條件」行改相同新策略ID，再改參數。</td></tr>
+    </table>
+    <div class="note">如果刪晒某個啟用策略嘅條件，匯入會報錯「策略 xxx 已啟用但沒有任何啟用條件」。想保留策略但暫時唔跑，請將策略「啟用」改 <code>N</code>。</div>
+  </section>
+
+  <section class="card" id="errors">
+    <h2>7. 匯入與常見錯誤</h2>
+    <ul>
+      <li><b>重新載入</b>：讀 <code>data/rules.xlsx</code>；<b>上傳 Excel</b>：先驗證你揀嘅檔案，通過先覆寫 <code>data/rules.xlsx</code> 並套用。</li>
+      <li>每次掃描前、或打開「規則」分頁時，如果 <code>rules.xlsx</code> 修改時間有變，會自動重新匯入。</li>
+      <li>匯入有錯時：<b>保留上一版有效規則</b>，錯誤會顯示喺「規則」分頁（同 API 回傳），會講明邊個工作表第幾行、邊個欄位有問題。</li>
+    </ul>
+    <table>
+      <tr><th>錯誤訊息（大意）</th><th>原因／解決</th></tr>
+      <tr><td>未知條件類型 'xxx'（可用：…）</td><td>「條件類型」打錯字或填咗唔存在嘅類型；對照第 5 節 8 種名稱。</td></tr>
+      <tr><td>未知參數 'xxx'（yyy 可用參數：…）</td><td>「參數」欄某個 key 打錯；對照第 5 節參數名。</td></tr>
+      <tr><td>參數 xxx 無效：…</td><td>數字格式錯、百分比／金額單位錯、超出範圍（例如 <code>min_stable_ratio</code> 要 0–100%）。</td></tr>
+      <tr><td>策略ID 'xxx' 不在「策略」工作表</td><td>「條件」工作表嘅策略ID 同「策略」工作表唔一致（大小寫／多咗空格）。</td></tr>
+      <tr><td>策略ID 'xxx' 重複</td><td>「策略」工作表有兩行相同策略ID。</td></tr>
+      <tr><td>策略 xxx 已啟用但沒有任何啟用條件</td><td>加返至少一行條件，或將策略啟用改 N。</td></tr>
+      <tr><td>找不到工作表「策略」／「條件」</td><td>Excel 工作表被改名或刪除；下載範本重新對照。</td></tr>
+      <tr><td>無法讀取 Excel 檔案</td><td>上傳咗非 .xlsx 檔或檔案損壞；重新用 Excel 儲存為 .xlsx。</td></tr>
+    </table>
+  </section>
+
+  <section class="card" id="example">
+    <h2>8. 01851 實例（成交量穩定策略）</h2>
+    <p>01851 已發行總股本 5 億股；市值約 43.9 億（所以市值上限設 50 億先包到佢）。現時 <code>volume_stable</code> 策略條件：</p>
+    <pre>條件1  market_cap         min=0; max=50億
+條件2  volume_stability   lookback_months=1; drop_lowest_days=2; deviation_pct=30%; min_stable_ratio=60%; max_outlier_days=5; min_days_per_month=10; include_current_month=N
+條件3  avg_turnover       lookback_months=1; min_avg_pct=0.05%; max_avg_pct=0.12%; min_days_per_month=10; include_current_month=N</pre>
+    <table>
+      <tr><th>月份</th><th>條件 1（每日成交量穩定）</th><th>條件 2（平均換手率）</th><th>結果</th></tr>
+      <tr>
+        <td>2026-10</td>
+        <td>20 日，撇除最低 2 日後 18 日；中位約 62.3 萬股，±30% = 43.6–81.0 萬股，只有 8/18 日穩定（44.4% &lt; 60%）</td>
+        <td>3.202% ÷ 20 日 = 0.160% &gt; 0.12%</td>
+        <td>不通過（兩項都唔合格）</td>
+      </tr>
+      <tr>
+        <td>2026-11</td>
+        <td>21 日，撇除最低 2 日（35.4 萬、36.2 萬股）後 19 日；中位 38.8 萬股，±30% = 27.2–50.4 萬股，18/19 日穩定（94.7%），例外 1 日（60.4 萬股）</td>
+        <td>1.682% ÷ 21 日 = 0.080%：嚴格 &gt; 0.05% 且 ≤ 0.12%</td>
+        <td><b>通過</b></td>
+      </tr>
+    </table>
+    <div class="ok">訊號原因會顯示類似：<code>過去 1 個完整曆月：2026-11 撇除最低 2 日後 18/19 日成交穩定（94.7%，例外 1 日；中位換手率 0.078%）</code><br>
+    <code>過去 1 個完整曆月：2026-11 平均每日換手率 0.080%（&gt; 0.050%、≤ 0.120%，21 個交易日）</code></div>
+  </section>
+
+  <section class="card" id="notes">
+    <h2>9. 注意事項</h2>
+    <ul>
+      <li><b>完整曆月 vs 當月至今</b>：預設 <code>include_current_month=N</code> 只計最近 N 個完整曆月（例如 12 月跑 → 計 11 月）。想計埋 12 月 1 日至最新交易日，改 <code>Y</code>。</li>
+      <li><b>嚴格大於</b>：<code>avg_turnover</code> 下限係嚴格 <code>&gt;</code>；平均剛好 0.0500% 不通過，0.0501% 才通過。</li>
+      <li><b>撇除最低成交量日</b> 只影響 <code>volume_stability</code>；<code>avg_turnover</code> 一定用全月總成交量 ÷ 全月交易日（唔會撇除）。</li>
+      <li><b>市值 50 億</b>：日線快取目前主要覆蓋 0–3 億股票。改 50 億後第一次掃描會為新納入股票下載日線，可能好慢；建議先喺 backend 執行：
+        <pre>python prewarm.py --workers 4 --max-cap-yi 50</pre>
+      </li>
+      <li><b>已發行總股本</b>：用騰訊行情快照 <code>total_shares</code>；冇就用 <code>h_shares</code>，再冇就用 <code>市值 ÷ 現價</code> 推算。</li>
+      <li><b>供股／合股</b>：若回看月份內有供股、合股、拆股，用現時總股本計歷史換手率會有偏差；呢類股票可另外用市值或公司行動條件處理。</li>
+      <li><b>停牌／過舊日線</b>：掃描會標記 <code>stale</code> 並略過訊號，唔會用過時數據。</li>
+      <li><b>策略太嚴格會好少結果</b>：成交量穩定＋平均換手率係相當嚴格嘅組合，0 個訊號係正常，可以逐步放寬 <code>deviation_pct</code>、<code>min_stable_ratio</code>、<code>max_outlier_days</code> 或 <code>max_avg_pct</code> 睇效果。</li>
+      <li><b>想加全新種類嘅條件（需要寫程式）</b>：喺 <code>backend\rules\builtins.py</code> 加一個 <code>Rule</code> 子類別並 <code>register(...)</code>；規則引擎、掃描器、前端條件表同 Excel 範本會自動出現。</li>
+    </ul>
+  </section>
+
+  <footer>本指南只作工具使用說明，不構成投資建議。</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,110 @@
+name: HK Low-Cap Daily Scan
+
+on:
+  schedule:
+    # 09:20 UTC = 17:20 HKT（UTC+8），週一至五收市後。
+    # GitHub 免費 cron 可能延遲數分鐘至較長時間；需要即時補跑時用 Actions → Run workflow。
+    - cron: '20 9 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      force_notify:
+        description: '強制重發 Telegram（即使同一交易日已通知）'
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: '演練：掃描／匯出但不發 Telegram、不改 state（不會 commit）'
+        required: false
+        default: false
+        type: boolean
+      skip_prewarm:
+        description: '跳過日線 prewarm（直接用快取；缺少時 run_scan 會自行下載）'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hk-lowcap-daily
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: '1'
+      TZ: Asia/Hong_Kong
+      HKLC_FORCE_NOTIFY: ${{ inputs.force_notify }}
+      HKLC_DRY_RUN: ${{ inputs.dry_run }}
+      HKLC_SKIP_PREWARM: ${{ inputs.skip_prewarm }}
+      GITHUB_EVENT_NAME: ${{ github.event_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements.txt
+
+      - name: Unit tests
+        working-directory: backend
+        run: python -m unittest discover -p "test_*.py"
+
+      - name: Restore kline cache
+        uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: hklc-kline-${{ github.run_id }}
+          restore-keys: |
+            hklc-kline-
+
+      - name: Resolve dashboard URL
+        run: |
+          URL="${{ vars.HKLC_DASHBOARD_URL }}"
+          if [ -z "$URL" ]; then
+            URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+          fi
+          echo "HKLC_DASHBOARD_URL=$URL" >> "$GITHUB_ENV"
+
+      - name: Run daily job
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python backend/daily_job.py --workers 4
+
+      - name: Commit results
+        if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.dry_run != true) }}
+        run: |
+          if [ ! -d docs ]; then
+            echo "docs/ 未產生，略過 commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          for f in data/state.json data/signals_history.json data/runs_history.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "沒有變更需要 commit"
+          else
+            git commit -m "chore(daily): scan $(TZ=Asia/Hong_Kong date +%F)"
+            for attempt in 1 2 3; do
+              if git push; then
+                break
+              fi
+              git pull --rebase origin "${GITHUB_REF_NAME}" || exit 1
+            done
+          fi

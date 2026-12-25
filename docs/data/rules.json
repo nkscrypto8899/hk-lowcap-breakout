@@ -1,0 +1,516 @@
+{
+ "excel_path": "data/rules.xlsx",
+ "excel_exists": true,
+ "file_mtime": 1797962693.3447757,
+ "meta": {
+  "source_path": "data/rules.xlsx",
+  "imported_at": "2026-12-25T06:38:12+00:00",
+  "file_mtime": 1797962693.3447757,
+  "error_at": null
+ },
+ "errors": [],
+ "warnings": [],
+ "strategies": [
+  {
+   "id": "breakout",
+   "name": "低市值橫行突破",
+   "enabled": true,
+   "group_logic": "OR",
+   "cooldown_days": 5,
+   "note": "由原本設定自動遷移（可自行加減條件）",
+   "conditions": [
+    {
+     "group_key": "A",
+     "seq": 1,
+     "rule_type": "market_cap",
+     "params": {
+      "min": 0.0,
+      "max": 300000000.0
+     },
+     "enabled": true,
+     "note": "市值範圍",
+     "row_no": 2,
+     "rule_label": "市值範圍",
+     "params_text": "min=0; max=3億"
+    },
+    {
+     "group_key": "A",
+     "seq": 2,
+     "rule_type": "price_range",
+     "params": {
+      "min": 0.0,
+      "max": 0.0
+     },
+     "enabled": true,
+     "note": "股價範圍",
+     "row_no": 3,
+     "rule_label": "股價範圍",
+     "params_text": "min=0; max=0"
+    },
+    {
+     "group_key": "A",
+     "seq": 3,
+     "rule_type": "turnover_min",
+     "params": {
+      "min": 0.0
+     },
+     "enabled": true,
+     "note": "最低成交額",
+     "row_no": 4,
+     "rule_label": "最低成交額",
+     "params_text": "min=0"
+    },
+    {
+     "group_key": "A",
+     "seq": 4,
+     "rule_type": "breakout",
+     "params": {
+      "consolidation_days": 15,
+      "range_pct_max": 0.3,
+      "breakout_buffer_pct": 0.0,
+      "volume_lookback_days": 20,
+      "volume_multiplier": 1.2
+     },
+     "enabled": true,
+     "note": "橫行盤整 + 放量向上突破",
+     "row_no": 5,
+     "rule_label": "橫行盤整 + 放量突破",
+     "params_text": "consolidation_days=15; range_pct_max=30%; breakout_buffer_pct=0%; volume_lookback_days=20; volume_multiplier=1.2"
+    }
+   ]
+  },
+  {
+   "id": "volume_stable",
+   "name": "成交量穩定（每日水平 + 平均換手率）",
+   "enabled": true,
+   "group_logic": "OR",
+   "cooldown_days": 5,
+   "note": "條件1：每日成交量穩定；條件2：每月平均換手率 >0.05%（上限 0.12%）；市值上限 50 億",
+   "conditions": [
+    {
+     "group_key": "A",
+     "seq": 1,
+     "rule_type": "market_cap",
+     "params": {
+      "min": 0.0,
+      "max": 5000000000.0
+     },
+     "enabled": true,
+     "note": "市值範圍 0–50 億（包埋 01851 等 43.9 億）",
+     "row_no": 6,
+     "rule_label": "市值範圍",
+     "params_text": "min=0; max=50億"
+    },
+    {
+     "group_key": "A",
+     "seq": 2,
+     "rule_type": "volume_stability",
+     "params": {
+      "lookback_months": 1,
+      "include_current_month": false,
+      "drop_lowest_days": 2,
+      "deviation_pct": 0.3,
+      "min_stable_ratio": 0.6,
+      "max_outlier_days": 5,
+      "min_days_per_month": 10
+     },
+     "enabled": true,
+     "note": "每日成交量穩定：撇除最低2日、中位數±30%、穩定日≥60%、例外≤5日",
+     "row_no": 7,
+     "rule_label": "成交量穩定（每日成交量水平）",
+     "params_text": "lookback_months=1; include_current_month=N; drop_lowest_days=2; deviation_pct=30%; min_stable_ratio=60%; max_outlier_days=5; min_days_per_month=10"
+    },
+    {
+     "group_key": "A",
+     "seq": 3,
+     "rule_type": "avg_turnover",
+     "params": {
+      "lookback_months": 1,
+      "include_current_month": false,
+      "min_avg_pct": 0.0005,
+      "max_avg_pct": 0.0012,
+      "min_days_per_month": 10
+     },
+     "enabled": true,
+     "note": "每月平均換手率（月總量÷交易日÷總股本）嚴格 >0.05%、上限 0.12%",
+     "row_no": 8,
+     "rule_label": "每月平均換手率",
+     "params_text": "lookback_months=1; include_current_month=N; min_avg_pct=0.05%; max_avg_pct=0.12%; min_days_per_month=10"
+    }
+   ]
+  }
+ ],
+ "rule_types": [
+  {
+   "type": "market_cap",
+   "label": "市值範圍",
+   "description": "以行情快照的總市值（HKD）篩選；max=0 表示不設上限。",
+   "requires": [
+    "snapshot"
+   ],
+   "params": [
+    {
+     "name": "min",
+     "label": "市值下限",
+     "type": "float",
+     "default": 0.0,
+     "unit": "hkd",
+     "min": 0,
+     "max": null,
+     "description": "HKD"
+    },
+    {
+     "name": "max",
+     "label": "市值上限",
+     "type": "float",
+     "default": 300000000.0,
+     "unit": "hkd",
+     "min": 0,
+     "max": null,
+     "description": "HKD；0=不限"
+    }
+   ],
+   "example": "min=0; max=3億"
+  },
+  {
+   "type": "price_range",
+   "label": "股價範圍",
+   "description": "以行情快照現價（HKD）篩選；max=0 表示不設上限。",
+   "requires": [
+    "snapshot"
+   ],
+   "params": [
+    {
+     "name": "min",
+     "label": "股價下限",
+     "type": "float",
+     "default": 0.0,
+     "unit": "hkd",
+     "min": 0,
+     "max": null,
+     "description": "HKD"
+    },
+    {
+     "name": "max",
+     "label": "股價上限",
+     "type": "float",
+     "default": 0.0,
+     "unit": "hkd",
+     "min": 0,
+     "max": null,
+     "description": "HKD；0=不限"
+    }
+   ],
+   "example": "min=0; max=0"
+  },
+  {
+   "type": "turnover_min",
+   "label": "最低成交額",
+   "description": "以行情快照當日成交額（HKD）篩選；min=0 表示不限。",
+   "requires": [
+    "snapshot"
+   ],
+   "params": [
+    {
+     "name": "min",
+     "label": "最低成交額",
+     "type": "float",
+     "default": 0.0,
+     "unit": "hkd",
+     "min": 0,
+     "max": null,
+     "description": "HKD；0=不限"
+    }
+   ],
+   "example": "min=0"
+  },
+  {
+   "type": "breakout",
+   "label": "橫行盤整 + 放量突破",
+   "description": "過去 N 日高低區間振幅受限，最新收市價突破區間上沿，且成交量高於平均倍數。",
+   "requires": [
+    "kline"
+   ],
+   "params": [
+    {
+     "name": "consolidation_days",
+     "label": "盤整窗口",
+     "type": "int",
+     "default": 20,
+     "unit": "days",
+     "min": 2,
+     "max": 500,
+     "description": "日"
+    },
+    {
+     "name": "range_pct_max",
+     "label": "區間振幅上限",
+     "type": "float",
+     "default": 0.15,
+     "unit": "pct",
+     "min": 0,
+     "max": null,
+     "description": "例 15%"
+    },
+    {
+     "name": "breakout_buffer_pct",
+     "label": "突破緩衝",
+     "type": "float",
+     "default": 0.01,
+     "unit": "pct",
+     "min": 0,
+     "max": null,
+     "description": "例 1%"
+    },
+    {
+     "name": "volume_lookback_days",
+     "label": "成交量對比天數",
+     "type": "int",
+     "default": 20,
+     "unit": "days",
+     "min": 2,
+     "max": 500,
+     "description": "日"
+    },
+    {
+     "name": "volume_multiplier",
+     "label": "成交量倍數",
+     "type": "float",
+     "default": 2.0,
+     "unit": "ratio",
+     "min": 0,
+     "max": null,
+     "description": "例 2.0"
+    }
+   ],
+   "example": "consolidation_days=20; range_pct_max=15%; breakout_buffer_pct=1%; volume_lookback_days=20; volume_multiplier=2"
+  },
+  {
+   "type": "momentum",
+   "label": "N 日升跌幅",
+   "description": "最新收市價相對 N 個交易日前收市價的升跌幅；max_pct=0 表示不設上限。",
+   "requires": [
+    "kline"
+   ],
+   "params": [
+    {
+     "name": "days",
+     "label": "回看交易日",
+     "type": "int",
+     "default": 20,
+     "unit": "days",
+     "min": 2,
+     "max": 1000,
+     "description": "日"
+    },
+    {
+     "name": "min_pct",
+     "label": "最小升跌幅",
+     "type": "float",
+     "default": 0.1,
+     "unit": "pct",
+     "min": null,
+     "max": null,
+     "description": "例 10%"
+    },
+    {
+     "name": "max_pct",
+     "label": "最大升跌幅",
+     "type": "float",
+     "default": 0.0,
+     "unit": "pct",
+     "min": null,
+     "max": null,
+     "description": "0=不限"
+    }
+   ],
+   "example": "days=20; min_pct=10%; max_pct=0%"
+  },
+  {
+   "type": "volume_spike",
+   "label": "成交量倍數（量比）",
+   "description": "最新一日成交量相對之前 N 日平均成交量的倍數；max_ratio=0 表示不設上限。",
+   "requires": [
+    "kline"
+   ],
+   "params": [
+    {
+     "name": "lookback_days",
+     "label": "對比天數",
+     "type": "int",
+     "default": 20,
+     "unit": "days",
+     "min": 2,
+     "max": 1000,
+     "description": "日"
+    },
+    {
+     "name": "min_ratio",
+     "label": "最小倍數",
+     "type": "float",
+     "default": 2.0,
+     "unit": "ratio",
+     "min": 0,
+     "max": null,
+     "description": "例 2.0"
+    },
+    {
+     "name": "max_ratio",
+     "label": "最大倍數",
+     "type": "float",
+     "default": 0.0,
+     "unit": "ratio",
+     "min": 0,
+     "max": null,
+     "description": "0=不限"
+    }
+   ],
+   "example": "lookback_days=20; min_ratio=2; max_ratio=0"
+  },
+  {
+   "type": "volume_stability",
+   "label": "成交量穩定（每日成交量水平）",
+   "description": "過去 N 個曆月，每月先撇除成交量最低的指定日數，再檢查剩餘交易日中有幾多日的成交量維持在中位數 ±偏差% 之內；穩定日比例及例外日數需符合門檻。",
+   "requires": [
+    "snapshot",
+    "kline"
+   ],
+   "params": [
+    {
+     "name": "lookback_months",
+     "label": "回看月數",
+     "type": "int",
+     "default": 1,
+     "unit": "months",
+     "min": 1,
+     "max": 60,
+     "description": "N 個曆月（預設 1）"
+    },
+    {
+     "name": "include_current_month",
+     "label": "包括當月至今",
+     "type": "bool",
+     "default": false,
+     "unit": "bool",
+     "min": null,
+     "max": null,
+     "description": "N=只用最近 N 個完整曆月；Y=包括最後交易日所屬月份（截至最新）"
+    },
+    {
+     "name": "drop_lowest_days",
+     "label": "撇除最低成交量日數",
+     "type": "int",
+     "default": 2,
+     "unit": "days",
+     "min": 0,
+     "max": 22,
+     "description": "每月先剔除成交量最低 N 日再觀察（預設 2，可改 3）"
+    },
+    {
+     "name": "deviation_pct",
+     "label": "成交量水平偏差",
+     "type": "float",
+     "default": 0.3,
+     "unit": "pct",
+     "min": 0,
+     "max": null,
+     "description": "每日成交量在中位數 ±X% 內視為穩定（預設 30%）"
+    },
+    {
+     "name": "min_stable_ratio",
+     "label": "最少穩定日比例",
+     "type": "float",
+     "default": 0.6,
+     "unit": "pct",
+     "min": 0,
+     "max": 1,
+     "description": "剩餘交易日中至少幾多比例要穩定（預設 60%）"
+    },
+    {
+     "name": "max_outlier_days",
+     "label": "最多例外日數",
+     "type": "int",
+     "default": 5,
+     "unit": "days",
+     "min": 0,
+     "max": 99,
+     "description": "穩定日以外最多容許幾多日（預設 5；設大值如 31 等於不限）"
+    },
+    {
+     "name": "min_days_per_month",
+     "label": "每曆月最少交易日",
+     "type": "int",
+     "default": 10,
+     "unit": "days",
+     "min": 0,
+     "max": 31,
+     "description": "少於此日數的月份當不合格（預設 10；0=不要求）"
+    }
+   ],
+   "example": "lookback_months=1; include_current_month=N; drop_lowest_days=2; deviation_pct=30%; min_stable_ratio=60%; max_outlier_days=5; min_days_per_month=10"
+  },
+  {
+   "type": "avg_turnover",
+   "label": "每月平均換手率",
+   "description": "過去 N 個曆月，每月平均每日換手率 =（該月總成交量 ÷ 該月交易日數）÷ 已發行總股本；預設要求嚴格 > 下限（0.05%）且不超過上限（0.12%，0=不限）。",
+   "requires": [
+    "snapshot",
+    "kline"
+   ],
+   "params": [
+    {
+     "name": "lookback_months",
+     "label": "回看月數",
+     "type": "int",
+     "default": 1,
+     "unit": "months",
+     "min": 1,
+     "max": 60,
+     "description": "N 個曆月（預設 1）"
+    },
+    {
+     "name": "include_current_month",
+     "label": "包括當月至今",
+     "type": "bool",
+     "default": false,
+     "unit": "bool",
+     "min": null,
+     "max": null,
+     "description": "N=只用最近 N 個完整曆月；Y=包括最後交易日所屬月份（截至最新）"
+    },
+    {
+     "name": "min_avg_pct",
+     "label": "平均換手率下限",
+     "type": "float",
+     "default": 0.0005,
+     "unit": "pct",
+     "min": 0,
+     "max": null,
+     "description": "每月平均每日換手率要嚴格大於此值（預設 0.05%；0=不限）"
+    },
+    {
+     "name": "max_avg_pct",
+     "label": "平均換手率上限",
+     "type": "float",
+     "default": 0.0012,
+     "unit": "pct",
+     "min": 0,
+     "max": null,
+     "description": "預設 0.12%（0.1% 高一點也可以）；0=不限"
+    },
+    {
+     "name": "min_days_per_month",
+     "label": "每曆月最少交易日",
+     "type": "int",
+     "default": 10,
+     "unit": "days",
+     "min": 0,
+     "max": 31,
+     "description": "少於此日數的月份當不合格（預設 10；0=不要求）"
+    }
+   ],
+   "example": "lookback_months=1; include_current_month=N; min_avg_pct=0.05%; max_avg_pct=0.12%; min_days_per_month=10"
+  }
+ ],
+ "ok": true
+}

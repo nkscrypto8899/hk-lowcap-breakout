@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>低市值橫行突破提示</title>
+    <style>
+      :root {
+        --bg: #f5f7fa;
+        --card: #fff;
+        --primary: #1f4e79;
+        --primary-2: #2e6da4;
+        --text: #222;
+        --muted: #666;
+        --border: #e0e0e0;
+        --up: #2e7d32;
+        --down: #c62828;
+        --warn: #e65100;
+        --row-hover: #f0f5fb;
+        --input-bg: #fff;
+        --input-border: #ccd8e3;
+        --notice-bg: #eef6ff;
+        --notice-border: #d6e8fb;
+        --notice-text: #1f4e79;
+        --log-bg: #fafafa;
+        --log-border: #eee;
+        --table-head-bg: #fafbfd;
+        --progress-bg: #e9eef3;
+        --pill-bg: #e8eef5;
+        --pill-good-bg: #e7f4e8;
+        --pill-bad-bg: #fdecea;
+        --pill-warn-bg: #fff3e0;
+        --shadow: 0 1px 3px rgba(0,0,0,.04);
+      }
+      body.dark {
+        --bg: #0f1722;
+        --card: #162232;
+        --primary: #7cc0ff;
+        --primary-2: #9cd2ff;
+        --text: #e6edf3;
+        --muted: #9fb0c0;
+        --border: #2a3a4d;
+        --up: #5bd46f;
+        --down: #ff7b72;
+        --warn: #ffb86b;
+        --row-hover: #1d2d40;
+        --input-bg: #0f1a26;
+        --input-border: #35516d;
+        --notice-bg: #12263a;
+        --notice-border: #2b4a67;
+        --notice-text: #b9dcff;
+        --log-bg: #101b28;
+        --log-border: #2a3a4d;
+        --table-head-bg: #132235;
+        --progress-bg: #243447;
+        --pill-bg: #1b3147;
+        --pill-good-bg: #163222;
+        --pill-bad-bg: #3a1f24;
+        --pill-warn-bg: #3a2a14;
+        --shadow: 0 1px 3px rgba(0,0,0,.35);
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); padding: 18px; transition: background .2s, color .2s; }
+      .container { max-width: 1400px; margin: 0 auto; }
+      h1 { margin: 0 0 4px; color: var(--primary); font-size: 26px; }
+      .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+      .topbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+      .pill { padding: 5px 10px; border-radius: 20px; font-size: 12px; background: var(--pill-bg); color: var(--primary); }
+      .pill.bad { background: var(--pill-bad-bg); color: var(--down); }
+      .pill.good { background: var(--pill-good-bg); color: var(--up); }
+      .pill.warn { background: var(--pill-warn-bg); color: var(--warn); }
+      .warn-text { color: var(--warn); font-weight: 700; }
+      .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+      button { cursor: pointer; border: 1px solid var(--border); border-radius: 6px; padding: 8px 14px; background: var(--card); color: var(--primary); font-weight: 600; }
+      button:hover { background: var(--row-hover); }
+      button.primary { background: #1f4e79; color: #fff; border-color: #1f4e79; }
+      button.primary:hover { background: #2e6da4; }
+      body.dark button.primary { background: #2e6da4; border-color: #2e6da4; color: #fff; }
+      body.dark button.primary:hover { background: #3b82bf; }
+      button:disabled { opacity: .5; cursor: not-allowed; }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+      .grid { display: grid; gap: 12px; }
+      .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+      .grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+      label { display:block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+      input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--input-border); border-radius: 6px; font-size: 14px; background: var(--input-bg); color: var(--text); }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { padding: 8px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+      th { color: var(--primary); background: var(--table-head-bg); position: sticky; top: 0; }
+      tr:hover td { background: var(--row-hover); }
+      .muted { color: var(--muted); font-size: 12px; }
+      .up { color: var(--up); font-weight: 700; }
+      .down { color: var(--down); font-weight: 700; }
+      .mono { font-family: Consolas, monospace; }
+      .hidden { display: none !important; }
+      .notice { padding: 10px 12px; background: var(--notice-bg); border: 1px solid var(--notice-border); border-radius: 6px; color: var(--notice-text); font-size: 13px; margin-bottom: 10px; }
+      .readonly-banner { font-weight: 600; line-height: 1.5; }
+      .progress { height: 10px; background: var(--progress-bg); border-radius: 6px; overflow: hidden; margin: 8px 0; }
+      .progress > div { height: 100%; background: linear-gradient(90deg,#2e6da4,#4ea3d8); width: 0%; transition: width .3s; }
+      .log { font-family: Consolas, monospace; font-size: 12px; white-space: pre-wrap; background:var(--log-bg); border:1px solid var(--log-border); border-radius:6px; padding:10px; max-height: 180px; overflow:auto; color: var(--text); }
+      .chart-wrap { width: 100%; overflow-x: auto; }
+      canvas { max-width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 6px; }
+      .row { display:flex; gap:10px; align-items:end; flex-wrap:wrap; }
+      .row > div { min-width: 180px; }
+      .spacer { flex: 1; }
+      .signal-filter { min-width: 170px; }
+      .rule-params { font-family: Consolas, monospace; font-size: 12px; color: var(--muted); word-break: break-word; }
+      .rule-off { opacity: .55; }
+      .rules-toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+      /* 按代號彈出嘅畫中畫股價圖 */
+      .code-link { color: var(--primary); font-weight: 700; text-decoration: underline dotted; cursor: pointer; }
+      .code-link:hover { color: var(--primary-2); background: var(--row-hover); }
+      .pip-chart {
+        position: fixed; right: 22px; bottom: 22px; z-index: 1000;
+        width: min(640px, calc(100vw - 28px));
+        background: var(--card); border: 1px solid var(--border);
+        border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.35);
+        overflow: hidden;
+      }
+      .pip-head { display:flex; align-items:center; gap:8px; padding:8px 10px; background:var(--table-head-bg); border-bottom:1px solid var(--border); cursor:move; user-select:none; }
+      .pip-title { font-weight:700; font-size:14px; color:var(--primary); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .pip-sub { font-size:11px; color:var(--muted); white-space:nowrap; }
+      .pip-btn { border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:6px; padding:2px 9px; font-size:15px; line-height:1.2; cursor:pointer; }
+      .pip-body { padding:8px 10px 10px; }
+      .pip-body canvas { width:100%; height:auto; display:block; }
+      .pip-msg { font-size:13px; color:var(--muted); min-height:16px; padding-top:4px; }
+      @media (max-width: 700px) { body { padding: 10px; } th, td { padding: 6px 5px; font-size: 12px; } }
+    </style>
+    <script>window.__HKLC_STATIC__={"base": "data/", "guide": "guide.html"};</script>
+  </head>
+  <body>
+    <div class="container">
+      <h1>低市值橫行突破提示</h1>
+      <div class="sub">免費數據源（免 Futu）：HKEX 官方主板名單 + 騰訊行情快照 → 按可設定規則（Excel：<span class="mono">data/rules.xlsx</span>）篩選主板正股 → 只為需要日線嘅股票以騰訊日線／新浪 qfq 因子準備 3 年日線（有本機快取）→ 執行多個可擴展策略</div>
+
+      <div class="topbar">
+        <span id="healthPill" class="pill">檢查數據源中...</span>
+        <span id="cachePill" class="pill">日線快取：-</span>
+        <span id="runPill" class="pill">未有掃描</span>
+        <button id="scanBtn" class="primary">手動掃描</button>
+        <button id="refreshBtn">重新整理</button>
+        <span class="spacer"></span>
+        <button id="themeBtn" title="切換深色/淺色模式">🌙 深色模式</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="signals">今日/最近訊號</button>
+        <button class="tab" data-tab="rules">規則</button>
+        <button class="tab" data-tab="settings">設定</button>
+        <button class="tab" data-tab="history">掃描紀錄</button>
+        <button class="tab" data-tab="chart">股價圖</button>
+      </div>
+
+      <div id="scanCard" class="card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <strong id="scanTitle">掃描進行中</strong>
+          <span id="scanStage" class="muted"></span>
+        </div>
+        <div class="progress"><div id="scanBar"></div></div>
+        <div id="scanMessage" class="muted" style="font-size:12px;"></div>
+        <div id="scanLog" class="log" style="margin-top:8px;"></div>
+      </div>
+
+      <section id="tab-signals" class="tab-content">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <strong>訊號</strong>
+              <span class="muted" id="signalsMeta">最多顯示 200 筆</span>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+              <div class="signal-filter">
+                <label for="signalStrategy" style="margin-bottom:2px;">策略</label>
+                <select id="signalStrategy">
+                  <option value="">全部策略</option>
+                </select>
+              </div>
+              <div class="signal-filter">
+                <label for="signalDays" style="margin-bottom:2px;" title="以最後交易日為基準，週末/假期當最後交易日計">顯示最近幾個交易日出 SIGNAL</label>
+                <select id="signalDays" title="以最後交易日為基準，週末/假期當最後交易日計">
+                  <option value="1">最後交易日</option>
+                  <option value="3">最近 3 個交易日</option>
+                  <option value="5">最近 5 個交易日</option>
+                  <option value="7">最近 7 個交易日</option>
+                  <option value="14" selected>最近 14 個交易日</option>
+                  <option value="30">最近 30 個交易日</option>
+                  <option value="60">最近 60 個交易日</option>
+                  <option value="90">最近 90 個交易日</option>
+                  <option value="0">全部</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>代號</th><th>名稱</th><th>策略</th><th>訊號日</th><th>市值 (HKD)</th><th>收市價</th><th>突破幅度</th><th>量比</th><th>振幅</th><th>原因</th></tr></thead>
+            <tbody id="signalsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="tab-content hidden">
+        <div class="card">
+          <strong style="display:block; margin-bottom:12px;">數據源與效能（只掃香港主板正股）</strong>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">已固定排除：創業板 (GEM)、牛熊證、窩輪、ETF 及非主板股票。掃描條件（市值、股價、成交額、盤整突破等）已改由「規則」分頁／<span class="mono">data/rules.xlsx</span> 管理；本頁只保留數據源、效能與自動排程。</div>
+          <div class="grid cols-3">
+            <div><label>免費日線來源順序</label>
+              <select id="cfg_sourceorder">
+                <option value="tencent_sina">騰訊日線 × 新浪 qfq 因子（推薦）</option>
+                <option value="eastmoney,tencent_sina">東方財富優先，限流即切換備援</option>
+                <option value="eastmoney">只東方財富</option>
+              </select>
+            </div>
+            <div><label>每隻下載後休息 (秒)</label><input id="cfg_pause" type="number" step="0.05" min="0" /></div>
+            <div><label>每次掃描候選上限 (0=不限)</label><input id="cfg_maxcand" type="number" /></div>
+            <div><label>日線歷史 (年)</label><input id="cfg_years" type="number" min="1" max="10" /></div>
+          </div>
+          <div class="notice">免 Futu OpenD、不消耗 Futu 歷史 K 線額度。名單：HKEX 官方證券名單；行情快照：騰訊；日線：東方財富 或 騰訊原始日線 × 新浪 qfq 因子。</div>
+        </div>
+
+        <div class="card">
+          <strong style="display:block; margin-bottom:12px;">自動掃描</strong>
+          <label class="switch"><input id="cfg_auto" type="checkbox" /> 啟用每日收市後自動掃描</label>
+          <div class="grid cols-3" style="margin-top:12px;">
+            <div><label>小時 (HKT)</label><input id="cfg_hour" type="number" min="0" max="23" /></div>
+            <div><label>分鐘</label><input id="cfg_minute" type="number" min="0" max="59" /></div>
+            <div><label>時區</label><input id="cfg_tz" type="text" /></div>
+          </div>
+          <div style="margin-top:14px;"><button id="saveSettingsBtn" class="primary">儲存設定</button></div>
+          <div id="settingsMsg" class="notice"></div>
+        </div>
+      </section>
+
+      <section id="tab-rules" class="tab-content hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <div>
+              <strong>掃描規則</strong>
+              <span class="muted" id="rulesMeta">載入中...</span>
+            </div>
+            <div class="rules-toolbar">
+              <button id="reloadRulesBtn" class="primary">重新載入 rules.xlsx</button>
+              <button id="downloadTemplateBtn">下載 Excel 範本</button>
+              <button id="uploadRulesBtn">上傳 Excel</button>
+              <button id="guideBtn" title="打開規則使用指南（新分頁）">使用教學</button>
+              <input id="uploadRulesFile" type="file" accept=".xlsx" class="hidden" />
+            </div>
+          </div>
+          <div class="notice">
+            規則檔：<span class="mono" id="rulesPath">data/rules.xlsx</span>。直接改 Excel（「策略」＋「條件」工作表）後按「重新載入 rules.xlsx」，或按「上傳 Excel」覆寫；每次掃描前亦會自動檢查檔案有無更新。新增／修改條件唔使改程式；匯入有錯會保留上一版有效規則並在下面列出。
+          </div>
+          <div id="rulesErrors" class="log hidden" style="margin-bottom:10px;"></div>
+          <table>
+            <thead><tr><th>策略ID</th><th>策略名稱</th><th>狀態</th><th>組間邏輯</th><th>冷卻期(日)</th><th>啟用條件 / 全部</th><th>備註</th></tr></thead>
+            <tbody id="rulesStrategiesBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <strong style="display:block; margin-bottom:10px;">條件列表</strong>
+          <div class="muted" style="margin-bottom:8px;">同一策略同一「組別」內全部條件要通過（AND）；唔同組別按策略的「組間邏輯」OR／AND 組合。</div>
+          <table>
+            <thead><tr><th>策略ID</th><th>組別</th><th>順序</th><th>條件類型</th><th>參數</th><th>狀態</th><th>備註</th></tr></thead>
+            <tbody id="rulesConditionsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <strong style="display:block; margin-bottom:10px;">可用條件類型（新增條件類型 = 加規則插件）</strong>
+          <table>
+            <thead><tr><th>條件類型</th><th>中文名</th><th>需要數據</th><th>預設參數寫法</th><th>說明</th></tr></thead>
+            <tbody id="rulesTypesBody"></tbody>
+          </table>
+          <div class="muted" style="margin-top:8px;">參數寫法：<span class="mono">key=value; key=value</span>；百分比可寫 <span class="mono">15%</span>（或 0.15），金額可寫 <span class="mono">3億</span>、<span class="mono">500萬</span>，支持千分位逗號。完整參數說明見 Excel「說明」工作表。</div>
+        </div>
+      </section>
+
+      <section id="tab-history" class="tab-content hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong>掃描紀錄</strong>
+            <button id="loadErrorsBtn">查看最近錯誤</button>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>開始</th><th>結束</th><th>狀態</th><th>觸發</th><th>股票池</th><th>市值符合</th><th>已掃描</th><th>訊號</th><th>訊息</th></tr></thead>
+            <tbody id="runsBody"></tbody>
+          </table>
+          <div id="errorsBox" class="log hidden" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <section id="tab-chart" class="tab-content hidden">
+        <div class="card">
+          <div style="display:flex; gap:8px; align-items:end; flex-wrap:wrap; margin-bottom:10px;">
+            <div style="min-width:180px;"><label>股票代號（例如 HK.00700 或 00700）</label><input id="chartCode" type="text" /></div>
+            <button id="loadChartBtn">載入 3 年日線</button>
+            <button id="chartZoomIn" title="放大時間軸">＋</button>
+            <button id="chartZoomOut" title="縮小時間軸">－</button>
+            <button id="chartReset" title="重設時間軸">重設</button>
+            <span id="chartInfo" class="muted"></span>
+          </div>
+          <div class="chart-wrap"><canvas id="priceChart" width="1200" height="420"></canvas></div>
+          <div class="notice">陰陽燭（K 線，紅升綠跌）＋成交量。滾輪縮放時間軸、按住拖曳平移、雙擊或按「重設」還原；滑鼠移到蠟燭上可看開高低收及成交量數字。需該股票已有本機日線快取（掃描或執行 <span class="mono">python prewarm.py</span> 後生成）。</div>
+        </div>
+      </section>
+
+      <!-- 畫中畫股價圖：按訊號代號即時彈出，唔使切去「股價圖」分頁 -->
+      <div id="chartPip" class="pip-chart hidden">
+        <div id="pipHead" class="pip-head">
+          <span id="pipTitle" class="pip-title">股價圖</span>
+          <span id="pipSub" class="pip-sub"></span>
+          <button id="pipZoomIn" class="pip-btn" title="放大時間軸">＋</button>
+          <button id="pipZoomOut" class="pip-btn" title="縮小時間軸">－</button>
+          <button id="pipReset" class="pip-btn" title="重設時間軸">重設</button>
+          <button id="pipClose" class="pip-btn" title="關閉畫中畫">✕</button>
+        </div>
+        <div class="pip-body">
+          <canvas id="pipChart" width="1200" height="460"></canvas>
+          <div id="pipMsg" class="pip-msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const STATIC_MODE = !!window.__HKLC_STATIC__;
+      const STATIC_BASE = (window.__HKLC_STATIC__ && window.__HKLC_STATIC__.base) || 'data/';
+      const fmtNum = (v, d=0) => (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) ? '-' : Number(v).toLocaleString('zh-Hant', {maximumFractionDigits:d, minimumFractionDigits:d});
+      const fmtCap = (v) => {
+        const n = Number(v);
+        if (!Number.isFinite(n) || n <= 0) return '-';
+        if (n >= 1e8) return (n/1e8).toFixed(2) + ' 億';
+        if (n >= 1e4) return (n/1e4).toFixed(0) + ' 萬';
+        return n.toFixed(0);
+      };
+      const fmtPct = (v) => (v === null || v === undefined || Number.isNaN(Number(v))) ? '-' : (Number(v)*100).toFixed(1) + '%';
+      function escHtml(v) {
+        return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      }
+      function strategyLabel(id) {
+        if (!id) return '-';
+        const st = rulesData && rulesData.strategies ? rulesData.strategies.find(x => x.id === id) : null;
+        return st ? (st.name || st.id) : id;
+      }
+
+      let currentSettings = null;
+      let rulesData = null;
+      let progressTimer = null;
+      const chartCache = {};  // canvasId -> rows，供深色模式重繪（包含畫中畫）
+
+      // --- Dark mode ---
+      const THEME_KEY = 'hklc_theme';
+      function applyTheme(mode) {
+        const dark = mode === 'dark';
+        document.body.classList.toggle('dark', dark);
+        const btn = $('themeBtn');
+        if (btn) btn.textContent = dark ? '☀️ 淺色模式' : '🌙 深色模式';
+      }
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+      }
+      function toggleTheme() {
+        const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+        localStorage.setItem(THEME_KEY, next);
+        applyTheme(next);
+        redrawCharts();
+      }
+      function redrawCharts() {
+        Object.keys(chartCache).forEach(id => { if ($(id)) renderChart(id); });
+      }
+
+      function switchTab(name) {
+        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+        document.querySelectorAll('.tab-content').forEach(s => s.classList.toggle('hidden', s.id !== `tab-${name}`));
+      }
+      document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      // ===== 唯讀靜態版（GitHub Pages）：由 docs/data/*.json 讀取 =====
+      const _staticJsonCache = {};
+      function staticLoadJson(rel) {
+        const key = String(rel);
+        if (!_staticJsonCache[key]) {
+          _staticJsonCache[key] = fetch(STATIC_BASE + key, {cache: 'no-store'}).then(r => {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          });
+        }
+        return _staticJsonCache[key];
+      }
+      function staticApiParse(url) {
+        const s = String(url || '');
+        const qi = s.indexOf('?');
+        return {
+          path: qi >= 0 ? s.slice(0, qi) : s,
+          params: new URLSearchParams(qi >= 0 ? s.slice(qi + 1) : ''),
+        };
+      }
+      function staticSignalRow(s) {
+        const d = (s && typeof s.details === 'object' && s.details) ? s.details : {};
+        const row = {...s};
+        row.breakout_pct = (d.breakout_pct !== undefined && d.breakout_pct !== null) ? d.breakout_pct : (s.breakout_pct ?? null);
+        row.volume_ratio = (d.volume_ratio !== undefined && d.volume_ratio !== null) ? d.volume_ratio : (s.volume_ratio ?? null);
+        row.range_pct = (d.range_pct !== undefined && d.range_pct !== null) ? d.range_pct : (s.range_pct ?? null);
+        row.reason_json = JSON.stringify({summary: s.reason_summary || ''});
+        return row;
+      }
+      async function staticApi(url, opts={}) {
+        const method = String((opts && opts.method) || 'GET').toUpperCase();
+        if (method !== 'GET') throw new Error('唯讀靜態版唔支援此操作（請到 GitHub 修改規則或手動重跑）');
+        const {path, params} = staticApiParse(url);
+        if (path === '/api/health') {
+          const meta = await staticLoadJson('meta.json');
+          return {ok: true, data_mode: 'free', source_order: meta.source_order || '', cache: meta.cache || {}, generated_at: meta.generated_at || '', latest_trade_date: meta.latest_trade_date || ''};
+        }
+        if (path === '/api/rules') return await staticLoadJson('rules.json');
+        if (path === '/api/settings') {
+          const meta = await staticLoadJson('meta.json');
+          return {ok: true, settings: meta.settings || {}};
+        }
+        if (path === '/api/progress') {
+          const meta = await staticLoadJson('meta.json');
+          const lr = meta.latest_run || {};
+          return {ok: true, progress: {running: false, stage: lr.status || '', message: lr.message || '', done: 0, total: 0, run_id: lr.id ?? null}};
+        }
+        if (path === '/api/signals') {
+          const [meta, all] = await Promise.all([staticLoadJson('meta.json'), staticLoadJson('signals.json')]);
+          const limit = Number(params.get('limit') || 200);
+          const code = params.get('code') || '';
+          const strategyId = params.get('strategy_id') || '';
+          const daysParam = params.get('days');
+          const days = (daysParam === null || daysParam === '') ? 0 : Number(daysParam);
+          let items = Array.isArray(all) ? all.slice() : [];
+          if (code) items = items.filter(s => s.code === code);
+          if (strategyId) items = items.filter(s => s.strategy_id === strategyId);
+          if (days > 0) {
+            let anchor = String(meta.latest_trade_date || '').slice(0, 10);
+            if (!anchor) {
+              const dates = items.map(s => String(s.signal_date || '')).sort();
+              anchor = dates.length ? dates[dates.length - 1].slice(0, 10) : '';
+            }
+            if (anchor) {
+              const dt = new Date(anchor + 'T00:00:00Z');
+              dt.setUTCDate(dt.getUTCDate() - (days - 1));
+              const cutoff = dt.toISOString().slice(0, 10);
+              items = items.filter(s => String(s.signal_date || '').slice(0, 10) >= cutoff);
+            }
+          }
+          items.sort((a, b) => {
+            const ka = `${a.signal_date || ''}|${a.strategy_id || ''}|${a.code || ''}`;
+            const kb = `${b.signal_date || ''}|${b.strategy_id || ''}|${b.code || ''}`;
+            return ka < kb ? 1 : (ka > kb ? -1 : 0);
+          });
+          items = items.slice(0, Math.max(0, limit)).map(staticSignalRow);
+          return {ok: true, signals: items};
+        }
+        if (path === '/api/runs') {
+          const runs = await staticLoadJson('runs.json');
+          const limit = Number(params.get('limit') || 20);
+          return {ok: true, runs: (Array.isArray(runs) ? runs : []).slice(0, Math.max(0, limit))};
+        }
+        const mErr = path.match(/^\/api\/runs\/(\d+)\/errors$/);
+        if (mErr) {
+          const data = await staticLoadJson('run_errors.json');
+          return {ok: true, errors: String(data.run_id) === mErr[1] ? (data.errors || []) : []};
+        }
+        const mK = path.match(/^\/api\/kline\/(.+)$/);
+        if (mK) {
+          const code = decodeURIComponent(mK[1]);
+          let data;
+          try {
+            data = await staticLoadJson('kline/' + encodeURIComponent(code) + '.json');
+          } catch(e) {
+            throw new Error('找不到此股票日線快取（靜態版只提供訊號相關股票）');
+          }
+          const rows = (data.data || []).map(r => Array.isArray(r)
+            ? {date: r[0], open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5]}
+            : r);
+          return {ok: true, code: data.code || code, rows: rows.length, data: rows};
+        }
+        throw new Error('靜態版唔支援：' + path);
+      }
+
+      async function api(url, opts={}) {
+        if (STATIC_MODE) return staticApi(url, opts);
+        const r = await fetch(url, {headers:{'Content-Type':'application/json'}, ...opts});
+        let data = null;
+        try { data = await r.json(); } catch(e) {}
+        if (!r.ok || (data && data.ok === false)) throw new Error((data && (data.error || data.detail)) || `HTTP ${r.status}`);
+        return data;
+      }
+
+      async function loadHealth() {
+        try {
+          const d = await api('/api/health');
+          const pill = $('healthPill');
+          pill.textContent = '免費數據源（免 Futu）';
+          pill.className = 'pill good';
+          pill.title = `日線來源順序：${d.source_order || '-'}`;
+          const cp = $('cachePill');
+          const c = d.cache || {};
+          cp.textContent = `日線快取：${c.files ?? 0} 隻${c.latest_date ? '（至 ' + c.latest_date + '）' : ''}`;
+          cp.title = `快取來源：${JSON.stringify(c.by_source || {})}`;
+          cp.className = (c.files || 0) > 0 ? 'pill good' : 'pill warn';
+        } catch(e) {
+          $('healthPill').textContent = '後端連線失敗';
+          $('healthPill').className = 'pill bad';
+          $('cachePill').textContent = '日線快取：-';
+        }
+      }
+
+      async function loadSettings() {
+        const d = await api('/api/settings');
+        currentSettings = d.settings;
+        const s = currentSettings;
+        $('cfg_maxcand').value = s.max_candidates_per_scan;
+        $('cfg_sourceorder').value = s.data_source_order || 'tencent_sina';
+        $('cfg_pause').value = s.kline_batch_pause_sec;
+        $('cfg_years').value = s.history_years;
+        $('cfg_auto').checked = !!s.auto_scan_enabled;
+        $('cfg_hour').value = s.scan_hour;
+        $('cfg_minute').value = s.scan_minute;
+        $('cfg_tz').value = s.timezone;
+      }
+
+      function collectSettings() {
+        const s = {...currentSettings};
+        s.mainboard_only = true;
+        s.max_candidates_per_scan = Number($('cfg_maxcand').value || 0);
+        s.data_source_order = $('cfg_sourceorder').value || 'tencent_sina';
+        s.kline_batch_pause_sec = Number($('cfg_pause').value || 0.25);
+        s.history_years = Number($('cfg_years').value || 3);
+        s.auto_scan_enabled = $('cfg_auto').checked;
+        s.scan_hour = Number($('cfg_hour').value || 16);
+        s.scan_minute = Number($('cfg_minute').value || 30);
+        s.timezone = $('cfg_tz').value || 'Asia/Hong_Kong';
+        return s;
+      }
+
+      $('saveSettingsBtn').onclick = async () => {
+        $('settingsMsg').textContent = '儲存中...';
+        try {
+          const d = await api('/api/settings', {method:'POST', body: JSON.stringify({settings: collectSettings()})});
+          currentSettings = d.settings;
+          $('settingsMsg').textContent = '已儲存。';
+          await loadHealth();
+        } catch(e) { $('settingsMsg').textContent = '失敗：' + e.message; }
+      };
+
+      // ===== 規則分頁 =====
+      function renderRules(d) {
+        rulesData = d;
+        const metaEl = $('rulesMeta');
+        const imported = d.meta && d.meta.imported_at
+          ? new Date(d.meta.imported_at).toLocaleString('zh-Hant', {hour12:false}) : '-';
+        const strats = d.strategies || [];
+        const enabledCount = strats.filter(s => s.enabled).length;
+        metaEl.textContent = `已載入 ${enabledCount} / ${strats.length} 個啟用策略（上次匯入：${imported}）`;
+        $('rulesPath').textContent = d.excel_path || 'data/rules.xlsx';
+        const errBox = $('rulesErrors');
+        const errs = d.errors || [];
+        const warns = d.warnings || [];
+        if (errs.length) {
+          errBox.classList.remove('hidden');
+          errBox.textContent = '規則檔案有錯誤（已保留上一版有效規則）：\n' + errs.map(e => '• ' + e).join('\n');
+        } else if (warns.length) {
+          errBox.classList.remove('hidden');
+          errBox.textContent = '提示：\n' + warns.map(e => '• ' + e).join('\n');
+        } else {
+          errBox.classList.add('hidden');
+          errBox.textContent = '';
+        }
+        const sbody = $('rulesStrategiesBody');
+        if (!strats.length) {
+          sbody.innerHTML = '<tr><td colspan="7" class="muted">尚未載入任何策略。</td></tr>';
+        } else {
+          sbody.innerHTML = strats.map(s => `<tr class="${s.enabled ? '' : 'rule-off'}">
+            <td class="mono">${escHtml(s.id)}</td><td>${escHtml(s.name)}</td>
+            <td>${s.enabled ? '<span class="up">啟用</span>' : '<span class="muted">停用</span>'}</td>
+            <td>${escHtml(s.group_logic)}</td><td>${fmtNum(s.cooldown_days)}</td>
+            <td>${(s.conditions || []).filter(c => c.enabled).length} / ${(s.conditions || []).length}</td>
+            <td>${escHtml(s.note || '')}</td></tr>`).join('');
+        }
+        const cbody = $('rulesConditionsBody');
+        const conds = [];
+        strats.forEach(s => (s.conditions || []).forEach(c => conds.push({ sid: s.id, ...c })));
+        if (!conds.length) {
+          cbody.innerHTML = '<tr><td colspan="7" class="muted">尚未有任何條件。</td></tr>';
+        } else {
+          cbody.innerHTML = conds.map(c => `<tr class="${c.enabled ? '' : 'rule-off'}">
+            <td class="mono">${escHtml(c.sid)}</td><td>${escHtml(c.group_key)}</td><td>${fmtNum(c.seq)}</td>
+            <td><span class="mono">${escHtml(c.rule_type)}</span><br><span class="muted">${escHtml(c.rule_label || '')}</span></td>
+            <td class="rule-params">${escHtml(c.params_text || JSON.stringify(c.params || {}))}</td>
+            <td>${c.enabled ? '<span class="up">啟用</span>' : '<span class="muted">停用</span>'}</td>
+            <td>${escHtml(c.note || '')}</td></tr>`).join('');
+        }
+        const tbody = $('rulesTypesBody');
+        if (tbody) {
+          tbody.innerHTML = (d.rule_types || []).map(rt => `<tr>
+            <td class="mono">${escHtml(rt.type)}</td><td>${escHtml(rt.label)}</td>
+            <td>${escHtml((rt.requires || []).map(x => x === 'snapshot' ? '行情快照' : (x === 'kline' ? '日線' : x)).join('、'))}</td>
+            <td class="rule-params">${escHtml(rt.example || '')}</td>
+            <td>${escHtml(rt.description || '')}</td></tr>`).join('');
+        }
+        const sel = $('signalStrategy');
+        if (sel) {
+          const prev = sel.value;
+          sel.innerHTML = '<option value="">全部策略</option>' + strats.map(s =>
+            `<option value="${escHtml(s.id)}">${escHtml(s.name || s.id)}${s.enabled ? '' : '（停用）'}</option>`
+          ).join('');
+          sel.value = strats.some(s => s.id === prev) ? prev : '';
+        }
+      }
+
+      async function loadRules() {
+        try {
+          const d = await api('/api/rules');
+          renderRules(d);
+        } catch(e) {
+          $('rulesMeta').textContent = '載入規則失敗：' + e.message;
+        }
+      }
+
+      function showRulesResult(res) {
+        const box = $('rulesErrors');
+        const msg = [];
+        const sm = res.summary || {};
+        const errs = res.errors || [];
+        const warns = res.warnings || [];
+        if (res.uploaded && !errs.length) {
+          msg.push(`已上傳並套用：策略 ${sm.strategy_count ?? '-'} 個、啟用條件 ${sm.condition_count ?? '-'} 條`);
+        } else if (res.reloaded) {
+          msg.push(`已重新載入：策略 ${sm.strategy_count ?? '-'} 個、啟用條件 ${sm.condition_count ?? '-'} 條`);
+        } else if (res.seeded) {
+          msg.push('已由現有設定建立預設規則。');
+        } else if (errs.length) {
+          msg.push('未套用新規則（保留上一版有效規則）：');
+        } else {
+          msg.push('規則沒有變更。');
+        }
+        errs.forEach(e => msg.push('• ' + e));
+        warns.forEach(e => msg.push('• ' + e));
+        if (msg.length) {
+          box.classList.remove('hidden');
+          box.textContent = msg.join('\n');
+        } else {
+          box.classList.add('hidden');
+          box.textContent = '';
+        }
+      }
+
+      $('reloadRulesBtn').onclick = async () => {
+        const btn = $('reloadRulesBtn');
+        btn.disabled = true;
+        try {
+          const res = await api('/api/rules/reload', {method:'POST', body: '{}'});
+          if (res.rules) renderRules(res.rules);
+          showRulesResult(res);
+          await loadSignals().catch(() => {});
+        } catch(e) {
+          $('rulesErrors').classList.remove('hidden');
+          $('rulesErrors').textContent = '重新載入失敗：' + e.message;
+        } finally { btn.disabled = false; }
+      };
+
+      $('downloadTemplateBtn').onclick = () => { window.location.href = '/api/rules/template'; };
+      $('guideBtn').onclick = () => { window.open('/guide', '_blank'); };
+      $('uploadRulesBtn').onclick = () => $('uploadRulesFile').click();
+      $('uploadRulesFile').onchange = async (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        try {
+          const buf = await file.arrayBuffer();
+          const r = await fetch('/api/rules/upload', {method:'POST', headers:{'Content-Type':'application/octet-stream'}, body: buf});
+          let res = null;
+          try { res = await r.json(); } catch(e) {}
+          if (!r.ok) throw new Error((res && (res.detail || res.error)) || ('HTTP ' + r.status));
+          if (res.rules) renderRules(res.rules);
+          showRulesResult(res);
+          await loadSignals().catch(() => {});
+        } catch(e) {
+          $('rulesErrors').classList.remove('hidden');
+          $('rulesErrors').textContent = '上傳失敗：' + e.message;
+        } finally { ev.target.value = ''; }
+      };
+
+      async function loadSignals() {
+        const days = Number(($('signalDays') || {}).value || 14);
+        const strategyId = ($('signalStrategy') || {}).value || '';
+        const params = new URLSearchParams({limit: '200'});
+        if (days > 0) params.set('days', String(days));
+        if (strategyId) params.set('strategy_id', strategyId);
+        const d = await api('/api/signals?' + params.toString());
+        const body = $('signalsBody');
+        const meta = $('signalsMeta');
+        const label = days > 0 ? `最近 ${days} 個交易日` : '全部';
+        const stratTxt = strategyId ? `策略「${strategyLabel(strategyId)}」` : '全部策略';
+        if (meta) meta.textContent = `${label}，${stratTxt}，最多顯示 200 筆（按代號彈出股價圖）`;
+        if (!d.signals.length) {
+          body.innerHTML = `<tr><td colspan="10" class="muted">${escHtml((label === '全部' ? '' : label + ' ') + stratTxt)} 沒有訊號。可按「手動掃描」開始。</td></tr>`;
+          return;
+        }
+        body.innerHTML = d.signals.map(s => {
+          let reason = '-';
+          try { reason = JSON.parse(s.reason_json || '{}').summary || '-'; } catch(e) {}
+          const hasBp = s.breakout_pct !== null && s.breakout_pct !== undefined && s.breakout_pct !== '';
+          const bp = Number(s.breakout_pct || 0);
+          const vr = Number(s.volume_ratio || 0);
+          const hasVr = s.volume_ratio !== null && s.volume_ratio !== undefined && s.volume_ratio !== '';
+          return `<tr>
+            <td class="mono code-link" title="點擊彈出畫中畫股價圖">${escHtml(s.code)}</td><td>${escHtml(s.name || '-')}</td>
+            <td>${escHtml(strategyLabel(s.strategy_id || 'breakout'))}</td><td>${escHtml(s.signal_date)}</td>
+            <td>${fmtCap(s.market_cap_hkd)}</td><td>${fmtNum(s.close_price, 3)}</td>
+            <td class="${hasBp ? (bp>0?'up':'down') : ''}">${hasBp ? fmtPct(s.breakout_pct) : '-'}</td>
+            <td>${hasVr ? fmtNum(vr,2)+'x' : '-'}</td>
+            <td>${fmtPct(s.range_pct)}</td><td>${escHtml(reason)}</td>
+          </tr>`;
+        }).join('');
+      }
+      async function loadRuns() {
+        const d = await api('/api/runs?limit=20');
+        const body = $('runsBody');
+        if (!d.runs.length) { body.innerHTML = '<tr><td colspan="10" class="muted">尚無掃描紀錄。</td></tr>'; return; }
+        const statusCls = (s) => s === 'success' ? 'up' : (s === 'partial' ? 'warn-text' : 'down');
+        const statusLabel = (s) => s === 'success' ? '完成' : (s === 'partial' ? '部分完成' : (s === 'failed' ? '失敗' : s));
+        body.innerHTML = d.runs.map(r => `<tr>
+          <td>#${r.id}</td><td>${r.started_at}</td><td>${r.finished_at || '-'}</td>
+          <td class="${statusCls(r.status)}">${statusLabel(r.status)}</td><td>${r.trigger_type}</td>
+          <td>${fmtNum(r.universe_count)}</td><td>${fmtNum(r.market_cap_matched_count)}</td>
+          <td>${fmtNum(r.scanned_count)}</td><td>${fmtNum(r.signal_count)}</td>
+          <td>${r.message || ''}</td>
+        </tr>`).join('');
+      }
+
+      $('loadErrorsBtn').onclick = async () => {
+        const d = await api('/api/runs?limit=1');
+        if (!d.runs.length) return;
+        const e = await api(`/api/runs/${d.runs[0].id}/errors?limit=100`);
+        const box = $('errorsBox');
+        box.classList.remove('hidden');
+        box.textContent = e.errors.length ? e.errors.map(x => `[${x.stage || '-'}] ${x.code || ''} ${x.message}`).join('\\n') : '(最近一次掃描沒有錯誤)';
+      };
+
+      function appendLog(msg) {
+        const box = $('scanLog');
+        const t = new Date().toLocaleTimeString('zh-Hant', {hour12:false});
+        box.textContent += `[${t}] ${msg}\\n`;
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function pollProgress() {
+        try {
+          const d = await api('/api/progress');
+          const p = d.progress;
+          $('scanCard').classList.remove('hidden');
+          $('scanTitle').textContent = p.running ? '掃描進行中' : '最近一次掃描狀態';
+          $('scanStage').textContent = p.stage || '';
+          $('scanMessage').textContent = p.message || '';
+          const pct = p.total ? Math.min(100, Math.round((p.done||0)/p.total*100)) : (p.running ? 5 : (p.message ? 100 : 0));
+          $('scanBar').style.width = pct + '%';
+          const rp = $('runPill');
+          if (p.running) { rp.textContent = `掃描中 ${pct}%`; rp.className='pill'; }
+          else if (p.message) {
+            rp.textContent = p.message.slice(0, 44);
+            rp.className = p.message.includes('部分') ? 'pill warn' : (p.message.includes('完成') ? 'pill good' : 'pill bad');
+          }
+          if (!p.running && progressTimer) { clearInterval(progressTimer); progressTimer = null; }
+        } catch(e) {}
+      }
+
+      function startPolling() {
+        if (progressTimer) clearInterval(progressTimer);
+        progressTimer = setInterval(pollProgress, 1000);
+        pollProgress();
+      }
+
+      $('scanBtn').onclick = async () => {
+        const btn = $('scanBtn');
+        btn.disabled = true;
+        $('scanLog').textContent = '';
+        try {
+          const d = await api('/api/scan', {method:'POST', body: JSON.stringify({trigger_type:'manual'})});
+          appendLog(d.message || '掃描完成');
+          await Promise.all([loadSignals(), loadRuns(), loadHealth()]);
+        } catch(e) { appendLog('失敗：' + e.message); }
+        finally { btn.disabled = false; startPolling(); }
+      };
+
+      $('refreshBtn').onclick = async () => {
+        await loadRules();
+        await Promise.all([loadHealth(), loadSignals(), loadRuns()]);
+        if (!STATIC_MODE) startPolling();
+      };
+
+      $('loadChartBtn').onclick = async () => {
+        const code = $('chartCode').value.trim();
+        if (!code) return;
+        try {
+          const d = await api('/api/kline/' + encodeURIComponent(code));
+          $('chartInfo').textContent = `${d.code}: ${d.rows} 日`;
+          drawChart(d.data);
+        } catch(e) { $('chartInfo').textContent = '載入失敗：' + e.message; }
+      };
+
+      // ===== 陰陽燭（K 線）＋成交量圖表：共用於「股價圖」分頁同畫中畫 =====
+      // chartCache: canvasId -> rows；chartView: canvasId -> {rows, start, end, hover}
+      // 顏色：紅升綠跌（港股慣例）
+      const chartView = {};
+      function chartDate(r) { return String(r.date || r.time_key || '').slice(0, 10); }
+      function chartNums(r) {
+        return {
+          o: Number(r.open), h: Number(r.high), l: Number(r.low), c: Number(r.close),
+          v: Number(r.volume ?? r.turnover ?? 0),
+        };
+      }
+      function chartFont(size) { return `${size}px Consolas, "Microsoft JhengHei", monospace`; }
+      // 依畫布實際顯示尺寸換算字體同邊距（畫中畫內部 1200px 但只顯示約 620px，所以要按比例放大）
+      function chartMetrics(canvas) {
+        const ctx = canvas.getContext('2d');
+        const scale = canvas.width / Math.max(1, canvas.clientWidth || canvas.width);
+        const fsAxis = Math.max(12, Math.round(14 * scale));
+        const fsInfo = Math.max(13, Math.round(15 * scale));
+        ctx.font = chartFont(fsAxis);
+        const sampleW = ctx.measureText('000.000').width;
+        return {
+          scale, fsAxis, fsInfo,
+          padL: Math.ceil(sampleW) + Math.round(12 * scale),
+          padR: Math.round(12 * scale),
+          padT: Math.round(10 * scale),
+          padB: Math.round(fsAxis * 1.75),
+        };
+      }
+      function chartDefaultCount(canvas, total) {
+        const dispW = (canvas && (canvas.clientWidth || canvas.width)) || 600;
+        return Math.max(30, Math.min(total || 1, Math.round(dispW / 7)));
+      }
+
+      function drawChart(rows, canvasId = 'priceChart') {
+        rows = Array.isArray(rows) ? rows.slice() : [];
+        chartCache[canvasId] = rows;
+        window.__lastChartRows = rows;
+        const canvas = $(canvasId);
+        if (!canvas) return;
+        const n = rows.length;
+        const initCount = chartDefaultCount(canvas, n);
+        chartView[canvasId] = { rows, start: Math.max(0, n - initCount), end: n, hover: null };
+        attachChartInteractions(canvasId);
+        renderChart(canvasId);
+      }
+
+      function resetChartView(canvasId) {
+        const v = chartView[canvasId];
+        const canvas = $(canvasId);
+        if (!v || !canvas) return;
+        const n = v.rows.length;
+        const initCount = chartDefaultCount(canvas, n);
+        v.start = Math.max(0, n - initCount);
+        v.end = n;
+        v.hover = null;
+      }
+
+      function zoomChart(canvasId, factor, frac = 0.5) {
+        const v = chartView[canvasId];
+        if (!v) return;
+        const total = v.rows.length;
+        const count = v.end - v.start;
+        let newCount = Math.round(count * factor);
+        newCount = Math.max(Math.min(total, 12), Math.min(total, newCount));
+        if (newCount === count) return;
+        frac = Math.max(0, Math.min(1, frac));
+        const anchor = v.start + frac * (count - 1);
+        let newStart = Math.round(anchor - frac * (newCount - 1));
+        newStart = Math.max(0, Math.min(total - newCount, newStart));
+        v.start = newStart; v.end = newStart + newCount;
+        v.hover = null;
+        renderChart(canvasId);
+      }
+
+      function renderChart(canvasId) {
+        const canvas = $(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const rows = chartCache[canvasId] || [];
+        const W = canvas.width, H = canvas.height;
+        const dark = document.body.classList.contains('dark');
+        const M = chartMetrics(canvas);
+        const col = {
+          bg: dark ? '#162232' : '#ffffff',
+          grid: dark ? '#2a3f56' : '#e6eef6',
+          axis: dark ? '#45627f' : '#b9cbdb',
+          text: dark ? '#c3d2e0' : '#3f4f5f',
+          up: dark ? '#ff7b72' : '#c62828',      // 紅升
+          down: dark ? '#5bd46f' : '#2e7d32',    // 綠跌
+          volUp: dark ? 'rgba(255,123,114,.45)' : 'rgba(198,40,40,.32)',
+          volDown: dark ? 'rgba(91,212,111,.45)' : 'rgba(46,125,50,.32)',
+          hover: dark ? 'rgba(124,192,255,.5)' : 'rgba(31,78,121,.3)',
+        };
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = col.bg;
+        ctx.fillRect(0, 0, W, H);
+        if (!rows.length) {
+          ctx.fillStyle = col.text; ctx.font = chartFont(M.fsInfo);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('沒有日線資料', W / 2, H / 2);
+          return;
+        }
+        let v = chartView[canvasId];
+        if (!v || v.rows !== rows) {
+          const initCount = chartDefaultCount(canvas, rows.length);
+          v = chartView[canvasId] = { rows, start: Math.max(0, rows.length - initCount), end: rows.length, hover: null };
+        }
+        const total = rows.length;
+        v.start = Math.max(0, Math.min(v.start, total - 1));
+        v.end = Math.max(v.start + 1, Math.min(v.end, total));
+        const visible = rows.slice(v.start, v.end);
+        const count = visible.length;
+        const plotW = Math.max(10, W - M.padL - M.padR);
+        const plotH = H - M.padT - M.padB;
+        const priceH = Math.round(plotH * 0.72);
+        const volGap = Math.max(4, Math.round(6 * M.scale));
+        const volTop = M.padT + priceH + volGap;
+        const volH = Math.max(10, plotH - priceH - volGap);
+        const step = plotW / count;
+        const cx = i => M.padL + step * (i + 0.5);
+
+        let lo = Infinity, hi = -Infinity, vmax = 0;
+        visible.forEach(r => {
+          const q = chartNums(r);
+          if (Number.isFinite(q.l)) lo = Math.min(lo, q.l);
+          if (Number.isFinite(q.h)) hi = Math.max(hi, q.h);
+          if (Number.isFinite(q.v)) vmax = Math.max(vmax, q.v);
+        });
+        if (!Number.isFinite(lo) || !Number.isFinite(hi)) return;
+        if (hi === lo) { hi += Math.abs(hi) * 0.02 + 0.001; lo -= Math.abs(lo) * 0.02 + 0.001; }
+        const range = hi - lo;
+        hi += range * 0.05; lo -= range * 0.05;
+        const y = p => M.padT + priceH - (p - lo) / (hi - lo) * priceH;
+
+        // 價格網格 + 刻度
+        ctx.font = chartFont(M.fsAxis);
+        ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+        const ticks = 4;
+        for (let k = 0; k <= ticks; k++) {
+          const price = lo + (hi - lo) * k / ticks;
+          const yy = y(price);
+          ctx.strokeStyle = col.grid; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(M.padL, yy); ctx.lineTo(W - M.padR, yy); ctx.stroke();
+          ctx.fillStyle = col.text;
+          ctx.fillText(price.toFixed(price < 1 ? 3 : 2), M.padL - Math.round(6 * M.scale), yy);
+        }
+        // 邊框
+        ctx.strokeStyle = col.axis; ctx.lineWidth = 1;
+        ctx.strokeRect(M.padL, M.padT, plotW, priceH);
+        ctx.strokeRect(M.padL, volTop, plotW, volH);
+
+        // 日期刻度（最多 5 個）
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = col.text;
+        const labelEvery = Math.max(1, Math.ceil(count / 5));
+        for (let i = 0; i < count; i += labelEvery) {
+          const d = chartDate(visible[i]);
+          if (d) ctx.fillText(d.slice(5), cx(i), M.padT + plotH + Math.round(5 * M.scale));
+        }
+
+        // 成交量柱
+        if (vmax > 0) {
+          visible.forEach((r, i) => {
+            const q = chartNums(r);
+            if (!Number.isFinite(q.v) || q.v <= 0) return;
+            const hgt = Math.max(1, q.v / vmax * (volH - 2));
+            const bw = Math.max(1, Math.min(step * 0.7, 14 * M.scale));
+            ctx.fillStyle = q.c >= q.o ? col.volUp : col.volDown;
+            ctx.fillRect(cx(i) - bw / 2, volTop + volH - hgt, bw, hgt);
+          });
+        }
+
+        // 陰陽燭（紅升綠跌）
+        const bw = Math.max(1, Math.min(step * 0.7, 14 * M.scale));
+        visible.forEach((r, i) => {
+          const q = chartNums(r);
+          if (![q.o, q.h, q.l, q.c].every(Number.isFinite)) return;
+          const color = q.c >= q.o ? col.up : col.down;
+          const x = cx(i);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(1, Math.min(2 * M.scale, step * 0.18));
+          ctx.beginPath(); ctx.moveTo(x, y(q.h)); ctx.lineTo(x, y(q.l)); ctx.stroke();
+          const yO = y(q.o), yC = y(q.c);
+          ctx.fillStyle = color;
+          ctx.fillRect(x - bw / 2, Math.min(yO, yC), bw, Math.max(1, Math.abs(yC - yO)));
+        });
+
+        // 滑鼠十字線 + OHLC + 成交量數字；無 hover 時顯示可見日期範圍
+        if (v.hover !== null && v.hover >= v.start && v.hover < v.end) {
+          const i = v.hover - v.start;
+          const r = visible[i];
+          const q = chartNums(r);
+          const x = cx(i);
+          ctx.save();
+          ctx.strokeStyle = col.hover;
+          ctx.setLineDash([Math.round(4 * M.scale), Math.round(4 * M.scale)]);
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x, M.padT); ctx.lineTo(x, M.padT + plotH); ctx.stroke();
+          ctx.restore();
+
+          const chg = q.o ? (q.c - q.o) / q.o * 100 : 0;
+          const line1 = `${chartDate(r)}  開 ${q.o.toFixed(3)}  高 ${q.h.toFixed(3)}  低 ${q.l.toFixed(3)}  收 ${q.c.toFixed(3)}`;
+          const volTxt = (Number.isFinite(q.v) && q.v > 0) ? Math.round(q.v).toLocaleString('en-US') : '-';
+          const line2 = `升跌 ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%   成交量 ${volTxt} 股`;
+          ctx.font = chartFont(M.fsInfo);
+          ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+          const M2 = Math.round(8 * M.scale);
+          const lineH = Math.round(M.fsInfo * 1.38);
+          const tw = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width);
+          const boxW = Math.min(tw + M2 * 2, plotW - M2 * 2);
+          const boxH = lineH * 2 + M2 * 2;
+          const bx = M.padL + M2, by = M.padT + M2;
+          ctx.fillStyle = dark ? 'rgba(15,26,38,.93)' : 'rgba(255,255,255,.95)';
+          ctx.strokeStyle = col.axis; ctx.lineWidth = 1;
+          ctx.fillRect(bx, by, boxW, boxH);
+          ctx.strokeRect(bx, by, boxW, boxH);
+          ctx.fillStyle = col.text;
+          ctx.fillText(line1, bx + M2, by + M2);
+          // 第二行：升跌用紅/綠，成交量用正常文字色
+          const chgTxt = `升跌 ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`;
+          ctx.fillStyle = chg >= 0 ? col.up : col.down;
+          ctx.fillText(chgTxt, bx + M2, by + M2 + lineH);
+          const chgW = ctx.measureText(chgTxt).width;
+          ctx.fillStyle = col.text;
+          ctx.fillText(`   成交量 ${volTxt} 股`, bx + M2 + chgW, by + M2 + lineH);
+        } else {
+          ctx.font = chartFont(Math.max(12, M.fsAxis - Math.round(2 * M.scale)));
+          ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = col.text;
+          ctx.fillText(`${chartDate(visible[0])} ~ ${chartDate(visible[count - 1])}（${count} 支）`, W - M.padR - Math.round(6 * M.scale), M.padT + Math.round(4 * M.scale));
+        }
+      }
+
+      function attachChartInteractions(canvasId) {
+        const canvas = $(canvasId);
+        if (!canvas || canvas.dataset.chartBound === '1') return;
+        canvas.dataset.chartBound = '1';
+        canvas.style.cursor = 'crosshair';
+        canvas.style.touchAction = 'none';
+        const geom = () => {
+          const rect = canvas.getBoundingClientRect();
+          return { rect, sx: rect.width ? canvas.width / rect.width : 1 };
+        };
+        canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const g = geom();
+          const M = chartMetrics(canvas);
+          const cxp = (e.clientX - g.rect.left) * g.sx;
+          const plotW = Math.max(10, canvas.width - M.padL - M.padR);
+          const frac = (cxp - M.padL) / plotW;
+          zoomChart(canvasId, e.deltaY > 0 ? 1.18 : 1 / 1.18, frac);
+        }, { passive: false });
+
+        let pan = null;
+        canvas.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          const v = chartView[canvasId];
+          if (!v) return;
+          pan = { x: e.clientX, sx: geom().sx, start: v.start, end: v.end };
+          canvas.style.cursor = 'grabbing';
+          try { canvas.setPointerCapture(e.pointerId); } catch(err) {}
+        });
+        canvas.addEventListener('pointermove', (e) => {
+          const v = chartView[canvasId];
+          if (!v) return;
+          const M = chartMetrics(canvas);
+          const plotW = Math.max(10, canvas.width - M.padL - M.padR);
+          if (pan) {
+            const count = pan.end - pan.start;
+            const dxCanvas = (e.clientX - pan.x) * pan.sx;
+            const shift = Math.round(dxCanvas / (plotW / count));
+            const s = Math.max(0, Math.min(v.rows.length - count, pan.start - shift));
+            if (s !== v.start) { v.start = s; v.end = s + count; renderChart(canvasId); }
+            return;
+          }
+          const g = geom();
+          const cxp = (e.clientX - g.rect.left) * g.sx;
+          const count = v.end - v.start;
+          const idx = v.start + Math.floor((cxp - M.padL) / (plotW / count));
+          const next = (idx >= v.start && idx < v.end) ? idx : null;
+          if (next !== v.hover) { v.hover = next; renderChart(canvasId); }
+        });
+        const endPan = () => { pan = null; canvas.style.cursor = 'crosshair'; };
+        canvas.addEventListener('pointerup', endPan);
+        canvas.addEventListener('pointercancel', endPan);
+        canvas.addEventListener('pointerleave', () => {
+          const v = chartView[canvasId];
+          if (v && v.hover !== null) { v.hover = null; renderChart(canvasId); }
+        });
+        canvas.addEventListener('dblclick', () => {
+          resetChartView(canvasId);
+          renderChart(canvasId);
+        });
+      }
+
+      // --- 畫中畫股價圖：按代號即時彈出 ---
+      let pipToken = 0;
+      async function openChartPopup(code, name) {
+        const pip = $('chartPip');
+        if (!pip || !code) return;
+        const token = ++pipToken;
+        pip.classList.remove('hidden');
+        pip.dataset.code = code;
+        $('pipTitle').textContent = `${code}${name ? '　' + name : ''}`;
+        $('pipSub').textContent = '載入中…';
+        $('pipMsg').textContent = '陰陽燭（紅升綠跌）・成交量・滾輪縮放・拖曳平移・雙擊重設';
+        const cv = $('pipChart');
+        cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+        delete chartCache['pipChart'];
+        try {
+          const d = await api('/api/kline/' + encodeURIComponent(code));
+          if (token !== pipToken || pip.classList.contains('hidden')) return;
+          $('pipSub').textContent = `${d.rows} 日`;
+          drawChart(d.data || [], 'pipChart');
+        } catch(e) {
+          if (token !== pipToken) return;
+          $('pipSub').textContent = '';
+          $('pipMsg').textContent = '載入失敗（可能無本機日線快取，請先掃描或執行 prewarm.py）：' + e.message;
+        }
+      }
+      function closeChartPopup() {
+        pipToken++;
+        $('chartPip').classList.add('hidden');
+      }
+      $('signalsBody').addEventListener('click', (e) => {
+        const td = e.target.closest('td.code-link');
+        if (!td) return;
+        const row = td.closest('tr');
+        const name = row && row.children[1] ? row.children[1].textContent.trim() : '';
+        openChartPopup(td.textContent.trim(), name);
+      });
+      $('pipClose').addEventListener('click', closeChartPopup);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChartPopup(); });
+
+      // 拖動標題列移動畫中畫視窗
+      (() => {
+        const head = $('pipHead'), pip = $('chartPip');
+        if (!head || !pip) return;
+        let dragging = false, dx = 0, dy = 0;
+        head.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          const r = pip.getBoundingClientRect();
+          pip.style.left = r.left + 'px';
+          pip.style.top = r.top + 'px';
+          pip.style.right = 'auto';
+          pip.style.bottom = 'auto';
+          dx = e.clientX - r.left; dy = e.clientY - r.top;
+          dragging = true;
+          try { head.setPointerCapture(e.pointerId); } catch(err) {}
+        });
+        head.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          pip.style.left = Math.max(0, Math.min(window.innerWidth - 120, e.clientX - dx)) + 'px';
+          pip.style.top = Math.max(0, Math.min(window.innerHeight - 40, e.clientY - dy)) + 'px';
+        });
+        const stop = () => { dragging = false; };
+        head.addEventListener('pointerup', stop);
+        head.addEventListener('pointercancel', stop);
+      })();
+
+      // 縮放／重設按鈕（畫中畫 + 股價圖分頁）
+      $('pipZoomIn').addEventListener('click', () => zoomChart('pipChart', 1 / 1.25));
+      $('pipZoomOut').addEventListener('click', () => zoomChart('pipChart', 1.25));
+      $('pipReset').addEventListener('click', () => { resetChartView('pipChart'); renderChart('pipChart'); });
+      $('chartZoomIn').addEventListener('click', () => zoomChart('priceChart', 1 / 1.25));
+      $('chartZoomOut').addEventListener('click', () => zoomChart('priceChart', 1.25));
+      $('chartReset').addEventListener('click', () => { resetChartView('priceChart'); renderChart('priceChart'); });
+
+      $('signalDays').addEventListener('change', () => { loadSignals().catch(e => console.error(e)); });
+      $('signalStrategy').addEventListener('change', () => { loadSignals().catch(e => console.error(e)); });
+      $('themeBtn').addEventListener('click', toggleTheme);
+
+      async function initStaticUi() {
+        let meta = {};
+        try { meta = await staticLoadJson('meta.json') || {}; } catch(e) { meta = {}; }
+        document.body.classList.add('static-mode');
+        const sub = document.querySelector('.sub');
+        if (sub) {
+          const banner = document.createElement('div');
+          banner.className = 'notice readonly-banner';
+          banner.textContent = `唯讀靜態版（GitHub Actions 每日收市後更新）｜最後更新：${meta.generated_at_hkt || '-'}｜最後交易日：${meta.latest_trade_date || '-'}｜改規則請編輯 GitHub 上 data/rules.xlsx，手動重跑請到 Actions → Run workflow`;
+          sub.insertAdjacentElement('afterend', banner);
+        }
+        const scanBtn = $('scanBtn'); if (scanBtn) scanBtn.classList.add('hidden');
+        const settingsTab = document.querySelector('.tab[data-tab="settings"]'); if (settingsTab) settingsTab.classList.add('hidden');
+        ['reloadRulesBtn', 'downloadTemplateBtn', 'uploadRulesBtn'].forEach(id => { const el = $(id); if (el) el.classList.add('hidden'); });
+        const guideBtn = $('guideBtn'); if (guideBtn) guideBtn.onclick = () => window.open('guide.html', '_blank');
+        const rp = $('runPill');
+        const lr = meta.latest_run || {};
+        if (rp) {
+          if (lr.message || lr.finished_at) {
+            const prefix = lr.status === 'partial' ? '最近掃描（部分）：' : '最近掃描：';
+            rp.textContent = prefix + String(lr.message || lr.finished_at).slice(0, 40);
+            rp.className = lr.status === 'success' ? 'pill good' : (lr.status === 'partial' ? 'pill warn' : 'pill');
+            rp.title = lr.message || '';
+          }
+        }
+      }
+
+      (async () => {
+        initTheme();
+        if (STATIC_MODE) {
+          await initStaticUi();
+          await loadHealth();
+          await loadRules();
+          await Promise.all([loadSignals(), loadRuns()]);
+          return;
+        }
+        await loadHealth();
+        await loadSettings();
+        await loadRules();
+        await Promise.all([loadSignals(), loadRuns()]);
+        startPolling();
+      })();
+    </script>
+  </body>
+</html>
