@@ -12,7 +12,7 @@
   "by_source": {
    "tencent_sina_qfq": 1755
   },
-  "updated_at": "2026-12-25T16:05:31+08:00"
+  "updated_at": "2026-12-26T00:46:44+08:00"
  },
  "settings": {
   "data_source_order": "tencent_sina",
@@ -31,13 +31,13 @@
   "timezone": "Asia/Hong_Kong"
  },
  "ok": true,
- "generated_at": "2026-12-25T08:05:31+00:00",
- "generated_at_hkt": "2026-12-25 16:05 HKT",
+ "generated_at": "2026-12-25T16:46:44+00:00",
+ "generated_at_hkt": "2026-12-26 00:46 HKT",
  "latest_run": {
-  "started_at": "2026-12-25T08:04:02+00:00",
-  "finished_at": "2026-12-25T08:05:31+00:00",
+  "started_at": "2026-12-25T16:44:34+00:00",
+  "finished_at": "2026-12-25T16:46:44+00:00",
   "status": "partial",
-  "trigger_type": "manual",
+  "trigger_type": "schedule",
   "universe_count": 2442,
   "market_cap_matched_count": 1756,
   "scanned_count": 1755,
