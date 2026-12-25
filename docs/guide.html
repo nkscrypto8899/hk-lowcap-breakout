@@ -33,6 +33,19 @@
   .muted { color: var(--muted); font-size: 13px; }
   .tag { display:inline-block; background:#e8eef5; color:var(--primary); border-radius: 12px; padding: 1px 9px; font-size: 12px; margin-right: 4px; }
   footer { color: var(--muted); font-size: 12px; text-align:center; margin-top: 24px; }
+  @media (max-width: 900px) {
+    .wrap { padding: 16px 12px 40px; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 15px; }
+    section.card { padding: 14px 12px; }
+    nav.toc { padding: 12px 12px; }
+    nav.toc a { margin-right: 10px; font-size: 13px; white-space: normal; }
+    table { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: 12.5px; }
+    th, td { padding: 6px 7px; overflow-wrap: anywhere; }
+    code, .mono, li, p, .note, .ok { overflow-wrap: anywhere; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  }
   @media print { body { background:#fff; } .wrap { max-width: none; padding: 0; } section.card { box-shadow:none; break-inside: avoid; } nav.toc { break-inside: avoid; } pre { white-space: pre-wrap; } }
 </style>
 </head>
