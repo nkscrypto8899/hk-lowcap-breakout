@@ -1,11 +1,27 @@
 {
  "version": 1,
- "updated_at": null,
- "last_notified_trade_date": null,
- "last_notified_run_id": null,
- "last_notified_at": null,
- "notified_signal_keys": [],
- "last_scan_date": null,
- "last_scan_status": null,
- "last_scan_message": null
+ "updated_at": "2026-12-25T08:05:31+00:00",
+ "last_notified_trade_date": "2026-12-24",
+ "last_notified_run_id": 1,
+ "last_notified_at": "2026-12-25T08:05:31+00:00",
+ "notified_signal_keys": [
+  "breakout|HK.01379|2026-12-24",
+  "volume_stable|HK.00061|2026-12-24",
+  "volume_stable|HK.00628|2026-12-24",
+  "volume_stable|HK.00777|2026-12-24",
+  "volume_stable|HK.00899|2026-12-24",
+  "volume_stable|HK.01689|2026-12-24",
+  "volume_stable|HK.01851|2026-12-24",
+  "volume_stable|HK.01872|2026-12-24",
+  "volume_stable|HK.02051|2026-12-24",
+  "volume_stable|HK.02271|2026-12-24",
+  "volume_stable|HK.02291|2026-12-24",
+  "volume_stable|HK.02337|2026-12-24",
+  "volume_stable|HK.02632|2026-12-24",
+  "volume_stable|HK.03848|2026-12-24",
+  "volume_stable|HK.09996|2026-12-24"
+ ],
+ "last_scan_date": "2026-12-24",
+ "last_scan_status": "partial",
+ "last_scan_message": "掃描完成：候選 1756 隻（快取 1755、新下載 0），失敗 1 隻，日線過舊（停牌／無最新成交）81 隻，訊號 15 個（策略 2 個）。"
 }
