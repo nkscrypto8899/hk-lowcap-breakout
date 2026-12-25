@@ -60,7 +60,7 @@
         --shadow: 0 1px 3px rgba(0,0,0,.35);
       }
       * { box-sizing: border-box; }
-      body { margin: 0; font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); padding: 18px; transition: background .2s, color .2s; }
+      body { margin: 0; font-family: "Microsoft JhengHei", "PingFang HK", "Noto Sans HK", sans-serif; background: var(--bg); color: var(--text); padding: 18px; transition: background .2s, color .2s; overflow-wrap: break-word; }
       .container { max-width: 1400px; margin: 0 auto; }
       h1 { margin: 0 0 4px; color: var(--primary); font-size: 26px; }
       .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
@@ -124,7 +124,38 @@
       .pip-body { padding:8px 10px 10px; }
       .pip-body canvas { width:100%; height:auto; display:block; }
       .pip-msg { font-size:13px; color:var(--muted); min-height:16px; padding-top:4px; }
-      @media (max-width: 700px) { body { padding: 10px; } th, td { padding: 6px 5px; font-size: 12px; } }
+      /* 手機／窄螢幕自適應：表格改為卡片式排列，避免文字超出邊界 */
+      @media (max-width: 900px) {
+        body { padding: 12px 10px; }
+        h1 { font-size: 22px; line-height: 1.3; }
+        .sub { font-size: 12px; margin-bottom: 12px; }
+        .card { padding: 12px; }
+        .topbar { gap: 8px; }
+        .topbar .spacer { display: none; }
+        .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+        .tabs .tab { flex: 0 0 auto; white-space: nowrap; padding: 8px 12px; font-size: 13px; }
+        .signal-filter { flex: 1 1 100%; min-width: 0 !important; }
+        .notice { overflow-wrap: anywhere; }
+        table.responsive { display: block; width: 100%; font-size: 13px; }
+        table.responsive thead { display: none; }
+        table.responsive tbody { display: block; width: 100%; }
+        table.responsive tr { display: block; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; background: var(--card); }
+        table.responsive tr:hover td { background: transparent; }
+        table.responsive td { display: block; width: auto; border-bottom: 1px dashed var(--border); padding: 5px 0; font-size: 13px; line-height: 1.55; text-align: left; overflow-wrap: anywhere; word-break: break-word; }
+        table.responsive td:last-child { border-bottom: none; }
+        table.responsive td::before { content: attr(data-label); color: var(--muted); font-weight: 600; font-size: 12px; margin-right: 6px; }
+        table.responsive td:not([data-label])::before { content: none; margin-right: 0; }
+        table.responsive td.code-link { font-size: 15px; }
+        .pip-chart { right: 8px; bottom: 8px; width: calc(100vw - 16px); }
+        .pip-head { gap: 6px; padding: 6px 8px; }
+        .pip-btn { padding: 2px 7px; }
+        th, td { padding: 6px 5px; font-size: 12px; }
+      }
+      @media (max-width: 420px) {
+        body { padding: 10px 8px; }
+        .card { padding: 10px; }
+        h1 { font-size: 20px; }
+      }
     </style>
     <script>window.__HKLC_STATIC__={"base": "data/", "guide": "guide.html"};</script>
   </head>
@@ -191,7 +222,7 @@
               </div>
             </div>
           </div>
-          <table>
+          <table class="responsive">
             <thead><tr><th>代號</th><th>名稱</th><th>策略</th><th>訊號日</th><th>市值 (HKD)</th><th>收市價</th><th>突破幅度</th><th>量比</th><th>振幅</th><th>原因</th></tr></thead>
             <tbody id="signalsBody"></tbody>
           </table>
@@ -249,7 +280,7 @@
             規則檔：<span class="mono" id="rulesPath">data/rules.xlsx</span>。直接改 Excel（「策略」＋「條件」工作表）後按「重新載入 rules.xlsx」，或按「上傳 Excel」覆寫；每次掃描前亦會自動檢查檔案有無更新。新增／修改條件唔使改程式；匯入有錯會保留上一版有效規則並在下面列出。
           </div>
           <div id="rulesErrors" class="log hidden" style="margin-bottom:10px;"></div>
-          <table>
+          <table class="responsive">
             <thead><tr><th>策略ID</th><th>策略名稱</th><th>狀態</th><th>組間邏輯</th><th>冷卻期(日)</th><th>啟用條件 / 全部</th><th>備註</th></tr></thead>
             <tbody id="rulesStrategiesBody"></tbody>
           </table>
@@ -258,7 +289,7 @@
         <div class="card">
           <strong style="display:block; margin-bottom:10px;">條件列表</strong>
           <div class="muted" style="margin-bottom:8px;">同一策略同一「組別」內全部條件要通過（AND）；唔同組別按策略的「組間邏輯」OR／AND 組合。</div>
-          <table>
+          <table class="responsive">
             <thead><tr><th>策略ID</th><th>組別</th><th>順序</th><th>條件類型</th><th>參數</th><th>狀態</th><th>備註</th></tr></thead>
             <tbody id="rulesConditionsBody"></tbody>
           </table>
@@ -266,7 +297,7 @@
 
         <div class="card">
           <strong style="display:block; margin-bottom:10px;">可用條件類型（新增條件類型 = 加規則插件）</strong>
-          <table>
+          <table class="responsive">
             <thead><tr><th>條件類型</th><th>中文名</th><th>需要數據</th><th>預設參數寫法</th><th>說明</th></tr></thead>
             <tbody id="rulesTypesBody"></tbody>
           </table>
@@ -280,7 +311,7 @@
             <strong>掃描紀錄</strong>
             <button id="loadErrorsBtn">查看最近錯誤</button>
           </div>
-          <table>
+          <table class="responsive">
             <thead><tr><th>ID</th><th>開始</th><th>結束</th><th>狀態</th><th>觸發</th><th>股票池</th><th>市值符合</th><th>已掃描</th><th>訊號</th><th>訊息</th></tr></thead>
             <tbody id="runsBody"></tbody>
           </table>
@@ -575,11 +606,11 @@
           sbody.innerHTML = '<tr><td colspan="7" class="muted">尚未載入任何策略。</td></tr>';
         } else {
           sbody.innerHTML = strats.map(s => `<tr class="${s.enabled ? '' : 'rule-off'}">
-            <td class="mono">${escHtml(s.id)}</td><td>${escHtml(s.name)}</td>
-            <td>${s.enabled ? '<span class="up">啟用</span>' : '<span class="muted">停用</span>'}</td>
-            <td>${escHtml(s.group_logic)}</td><td>${fmtNum(s.cooldown_days)}</td>
-            <td>${(s.conditions || []).filter(c => c.enabled).length} / ${(s.conditions || []).length}</td>
-            <td>${escHtml(s.note || '')}</td></tr>`).join('');
+            <td class="mono" data-label="策略ID">${escHtml(s.id)}</td><td data-label="策略名稱">${escHtml(s.name)}</td>
+            <td data-label="狀態">${s.enabled ? '<span class="up">啟用</span>' : '<span class="muted">停用</span>'}</td>
+            <td data-label="組間邏輯">${escHtml(s.group_logic)}</td><td data-label="冷卻期(日)">${fmtNum(s.cooldown_days)}</td>
+            <td data-label="啟用條件 / 全部">${(s.conditions || []).filter(c => c.enabled).length} / ${(s.conditions || []).length}</td>
+            <td data-label="備註">${escHtml(s.note || '')}</td></tr>`).join('');
         }
         const cbody = $('rulesConditionsBody');
         const conds = [];
@@ -588,19 +619,19 @@
           cbody.innerHTML = '<tr><td colspan="7" class="muted">尚未有任何條件。</td></tr>';
         } else {
           cbody.innerHTML = conds.map(c => `<tr class="${c.enabled ? '' : 'rule-off'}">
-            <td class="mono">${escHtml(c.sid)}</td><td>${escHtml(c.group_key)}</td><td>${fmtNum(c.seq)}</td>
-            <td><span class="mono">${escHtml(c.rule_type)}</span><br><span class="muted">${escHtml(c.rule_label || '')}</span></td>
-            <td class="rule-params">${escHtml(c.params_text || JSON.stringify(c.params || {}))}</td>
-            <td>${c.enabled ? '<span class="up">啟用</span>' : '<span class="muted">停用</span>'}</td>
-            <td>${escHtml(c.note || '')}</td></tr>`).join('');
+            <td class="mono" data-label="策略ID">${escHtml(c.sid)}</td><td data-label="組別">${escHtml(c.group_key)}</td><td data-label="順序">${fmtNum(c.seq)}</td>
+            <td data-label="條件類型"><span class="mono">${escHtml(c.rule_type)}</span><br><span class="muted">${escHtml(c.rule_label || '')}</span></td>
+            <td class="rule-params" data-label="參數">${escHtml(c.params_text || JSON.stringify(c.params || {}))}</td>
+            <td data-label="狀態">${c.enabled ? '<span class="up">啟用</span>' : '<span class="muted">停用</span>'}</td>
+            <td data-label="備註">${escHtml(c.note || '')}</td></tr>`).join('');
         }
         const tbody = $('rulesTypesBody');
         if (tbody) {
           tbody.innerHTML = (d.rule_types || []).map(rt => `<tr>
-            <td class="mono">${escHtml(rt.type)}</td><td>${escHtml(rt.label)}</td>
-            <td>${escHtml((rt.requires || []).map(x => x === 'snapshot' ? '行情快照' : (x === 'kline' ? '日線' : x)).join('、'))}</td>
-            <td class="rule-params">${escHtml(rt.example || '')}</td>
-            <td>${escHtml(rt.description || '')}</td></tr>`).join('');
+            <td class="mono" data-label="條件類型">${escHtml(rt.type)}</td><td data-label="中文名">${escHtml(rt.label)}</td>
+            <td data-label="需要數據">${escHtml((rt.requires || []).map(x => x === 'snapshot' ? '行情快照' : (x === 'kline' ? '日線' : x)).join('、'))}</td>
+            <td class="rule-params" data-label="預設參數寫法">${escHtml(rt.example || '')}</td>
+            <td data-label="說明">${escHtml(rt.description || '')}</td></tr>`).join('');
         }
         const sel = $('signalStrategy');
         if (sel) {
@@ -708,12 +739,12 @@
           const vr = Number(s.volume_ratio || 0);
           const hasVr = s.volume_ratio !== null && s.volume_ratio !== undefined && s.volume_ratio !== '';
           return `<tr>
-            <td class="mono code-link" title="點擊彈出畫中畫股價圖">${escHtml(s.code)}</td><td>${escHtml(s.name || '-')}</td>
-            <td>${escHtml(strategyLabel(s.strategy_id || 'breakout'))}</td><td>${escHtml(s.signal_date)}</td>
-            <td>${fmtCap(s.market_cap_hkd)}</td><td>${fmtNum(s.close_price, 3)}</td>
-            <td class="${hasBp ? (bp>0?'up':'down') : ''}">${hasBp ? fmtPct(s.breakout_pct) : '-'}</td>
-            <td>${hasVr ? fmtNum(vr,2)+'x' : '-'}</td>
-            <td>${fmtPct(s.range_pct)}</td><td>${escHtml(reason)}</td>
+            <td class="mono code-link" data-label="代號" title="點擊彈出畫中畫股價圖">${escHtml(s.code)}</td><td data-label="名稱">${escHtml(s.name || '-')}</td>
+            <td data-label="策略">${escHtml(strategyLabel(s.strategy_id || 'breakout'))}</td><td data-label="訊號日">${escHtml(s.signal_date)}</td>
+            <td data-label="市值 (HKD)">${fmtCap(s.market_cap_hkd)}</td><td data-label="收市價">${fmtNum(s.close_price, 3)}</td>
+            <td data-label="突破幅度" class="${hasBp ? (bp>0?'up':'down') : ''}">${hasBp ? fmtPct(s.breakout_pct) : '-'}</td>
+            <td data-label="量比">${hasVr ? fmtNum(vr,2)+'x' : '-'}</td>
+            <td data-label="振幅">${fmtPct(s.range_pct)}</td><td data-label="原因">${escHtml(reason)}</td>
           </tr>`;
         }).join('');
       }
@@ -724,11 +755,11 @@
         const statusCls = (s) => s === 'success' ? 'up' : (s === 'partial' ? 'warn-text' : 'down');
         const statusLabel = (s) => s === 'success' ? '完成' : (s === 'partial' ? '部分完成' : (s === 'failed' ? '失敗' : s));
         body.innerHTML = d.runs.map(r => `<tr>
-          <td>#${r.id}</td><td>${r.started_at}</td><td>${r.finished_at || '-'}</td>
-          <td class="${statusCls(r.status)}">${statusLabel(r.status)}</td><td>${r.trigger_type}</td>
-          <td>${fmtNum(r.universe_count)}</td><td>${fmtNum(r.market_cap_matched_count)}</td>
-          <td>${fmtNum(r.scanned_count)}</td><td>${fmtNum(r.signal_count)}</td>
-          <td>${r.message || ''}</td>
+          <td data-label="ID">#${r.id}</td><td data-label="開始">${r.started_at}</td><td data-label="結束">${r.finished_at || '-'}</td>
+          <td data-label="狀態" class="${statusCls(r.status)}">${statusLabel(r.status)}</td><td data-label="觸發">${r.trigger_type}</td>
+          <td data-label="股票池">${fmtNum(r.universe_count)}</td><td data-label="市值符合">${fmtNum(r.market_cap_matched_count)}</td>
+          <td data-label="已掃描">${fmtNum(r.scanned_count)}</td><td data-label="訊號">${fmtNum(r.signal_count)}</td>
+          <td data-label="訊息">${escHtml(r.message || '')}</td>
         </tr>`).join('');
       }
 
