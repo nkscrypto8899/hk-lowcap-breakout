@@ -28,8 +28,8 @@ from config import BASE_DIR, CACHE_DIR, DOCS_DIR, Settings
 
 HKT = timezone(timedelta(hours=8))
 STATIC_INJECT_MARKER = "<!--HKLC_STATIC_INJECT-->"
-# 靜態日線只保留最近 N 根 K 線（畫中畫預設睇約 80 日，縮放最多約 1.5 年；避免 repo 過大）
-KLINE_EXPORT_BARS = 360
+# 靜態日線匯出全部可用歷史（約 3 年、最多 ~740 根 K 線），畫中畫同「股價圖」分頁可一鍵睇晒 3 年
+KLINE_EXPORT_BARS = 0
 RUNTIME_KEYS = (
     "started_at",
     "finished_at",

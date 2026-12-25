@@ -146,7 +146,7 @@
         table.responsive td::before { content: attr(data-label); color: var(--muted); font-weight: 600; font-size: 12px; margin-right: 6px; }
         table.responsive td:not([data-label])::before { content: none; margin-right: 0; }
         table.responsive td.code-link { font-size: 15px; }
-        .pip-chart { right: 8px; bottom: 8px; width: calc(100vw - 16px); }
+        .pip-chart { left: 8px; right: 8px; top: 8px; bottom: auto; width: calc(100vw - 16px); }
         .pip-head { gap: 6px; padding: 6px 8px; }
         .pip-btn { padding: 2px 7px; }
         th, td { padding: 6px 5px; font-size: 12px; }
@@ -327,10 +327,11 @@
             <button id="chartZoomIn" title="放大時間軸">＋</button>
             <button id="chartZoomOut" title="縮小時間軸">－</button>
             <button id="chartReset" title="重設時間軸">重設</button>
+            <button id="chartAll" title="一次過顯示全部 3 年陰陽燭">全部 3 年</button>
             <span id="chartInfo" class="muted"></span>
           </div>
           <div class="chart-wrap"><canvas id="priceChart" width="1200" height="420"></canvas></div>
-          <div class="notice">陰陽燭（K 線，紅升綠跌）＋成交量。滾輪縮放時間軸、按住拖曳平移、雙擊或按「重設」還原；滑鼠移到蠟燭上可看開高低收及成交量數字。需該股票已有本機日線快取（掃描或執行 <span class="mono">python prewarm.py</span> 後生成）。</div>
+          <div class="notice">陰陽燭（K 線，紅升綠跌）＋成交量。滾輪縮放時間軸、按住拖曳平移、雙擊或按「重設」還原；按「全部 3 年」可以一鍵睇晒全部約 3 年陰陽燭。滑鼠移到蠟燭上可看開高低收及成交量數字。需該股票已有本機日線快取（掃描或執行 <span class="mono">python prewarm.py</span> 後生成）。</div>
         </div>
       </section>
 
@@ -342,6 +343,7 @@
           <button id="pipZoomIn" class="pip-btn" title="放大時間軸">＋</button>
           <button id="pipZoomOut" class="pip-btn" title="縮小時間軸">－</button>
           <button id="pipReset" class="pip-btn" title="重設時間軸">重設</button>
+          <button id="pipAll" class="pip-btn" title="一次過顯示全部 3 年陰陽燭">3年</button>
           <button id="pipClose" class="pip-btn" title="關閉畫中畫">✕</button>
         </div>
         <div class="pip-body">
@@ -890,6 +892,15 @@
         v.hover = null;
       }
 
+      function showAllChart(canvasId) {
+        const v = chartView[canvasId];
+        if (!v || !v.rows.length) return;
+        v.start = 0;
+        v.end = v.rows.length;
+        v.hover = null;
+        renderChart(canvasId);
+      }
+
       function zoomChart(canvasId, factor, frac = 0.5) {
         const v = chartView[canvasId];
         if (!v) return;
@@ -1132,11 +1143,15 @@
         const pip = $('chartPip');
         if (!pip || !code) return;
         const token = ++pipToken;
+        // 手機版預設位置由 CSS 固定在畫面上半部；清走之前拖曳過嘅位置
+        if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) {
+          pip.style.left = ''; pip.style.top = ''; pip.style.right = ''; pip.style.bottom = '';
+        }
         pip.classList.remove('hidden');
         pip.dataset.code = code;
         $('pipTitle').textContent = `${code}${name ? '　' + name : ''}`;
         $('pipSub').textContent = '載入中…';
-        $('pipMsg').textContent = '陰陽燭（紅升綠跌）・成交量・滾輪縮放・拖曳平移・雙擊重設';
+        $('pipMsg').textContent = '陰陽燭（紅升綠跌）・成交量・滾輪縮放・拖曳平移・雙擊重設・「3年」睇全部';
         const cv = $('pipChart');
         cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
         delete chartCache['pipChart'];
@@ -1191,13 +1206,15 @@
         head.addEventListener('pointercancel', stop);
       })();
 
-      // 縮放／重設按鈕（畫中畫 + 股價圖分頁）
+      // 縮放／重設／全部按鈕（畫中畫 + 股價圖分頁）
       $('pipZoomIn').addEventListener('click', () => zoomChart('pipChart', 1 / 1.25));
       $('pipZoomOut').addEventListener('click', () => zoomChart('pipChart', 1.25));
       $('pipReset').addEventListener('click', () => { resetChartView('pipChart'); renderChart('pipChart'); });
+      $('pipAll').addEventListener('click', () => showAllChart('pipChart'));
       $('chartZoomIn').addEventListener('click', () => zoomChart('priceChart', 1 / 1.25));
       $('chartZoomOut').addEventListener('click', () => zoomChart('priceChart', 1.25));
       $('chartReset').addEventListener('click', () => { resetChartView('priceChart'); renderChart('priceChart'); });
+      $('chartAll').addEventListener('click', () => showAllChart('priceChart'));
 
       $('signalDays').addEventListener('change', () => { loadSignals().catch(e => console.error(e)); });
       $('signalStrategy').addEventListener('change', () => { loadSignals().catch(e => console.error(e)); });

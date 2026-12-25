@@ -238,8 +238,8 @@ python daily_job.py --dry-run --skip-prewarm --skip-scan --no-lock
 - `backend/signal_format.py`：統一訊號精簡結構（策略、市值、收市、成交量穩定／平均換手率或突破／量比／振幅），
   Telegram 與靜態 Dashboard 共用；兼容舊版 summary 文字。
 - `backend/export_static.py`：產生唯讀靜態網站 `docs/`（`index.html`、`guide.html`、`data/*.json`、`data/kline/*.json`，
-  日線只保留最近 360 根 K 線）。前端偵測 `window.__HKLC_STATIC__` 自動切換唯讀模式：保留 dark mode、
-  最近 N 個交易日篩選、畫中畫陰陽燭（紅升綠跌、hover 成交量、滾輪縮放、拖曳平移）；隱藏手動掃描／設定／規則上傳。
+  日線匯出全部可用歷史、約 3 年 K 線）。前端偵測 `window.__HKLC_STATIC__` 自動切換唯讀模式：保留 dark mode、
+  最近 N 個交易日篩選、畫中畫陰陽燭（紅升綠跌、hover 成交量、滾輪縮放、拖曳平移、一鍵顯示全部 3 年）；隱藏手動掃描／設定／規則上傳。
 - 公開 repo 用 **GitHub Pages**（branch `main`、folder `/docs`）；私人 repo 用 **Cloudflare Pages**
   （輸出目錄 `docs`）。改規則請喺 GitHub 改 `data/rules.xlsx` 再手動 Run workflow。
 - 本機預覽靜態版：`python backend/daily_job.py --dry-run --skip-prewarm --skip-scan`，再
