@@ -1,9 +1,9 @@
 {
  "version": 1,
- "updated_at": "2026-12-25T16:46:44+00:00",
- "last_notified_trade_date": "2026-12-24",
+ "updated_at": "2026-12-28T20:25:10+00:00",
+ "last_notified_trade_date": "2026-12-28",
  "last_notified_run_id": 1,
- "last_notified_at": "2026-12-25T08:05:31+00:00",
+ "last_notified_at": "2026-12-28T20:25:10+00:00",
  "notified_signal_keys": [
   "breakout|HK.01379|2026-12-24",
   "volume_stable|HK.00061|2026-12-24",
@@ -19,9 +19,30 @@
   "volume_stable|HK.02337|2026-12-24",
   "volume_stable|HK.02632|2026-12-24",
   "volume_stable|HK.03848|2026-12-24",
-  "volume_stable|HK.09996|2026-12-24"
+  "volume_stable|HK.09996|2026-12-24",
+  "breakout|HK.00115|2026-12-28",
+  "breakout|HK.01153|2026-12-28",
+  "breakout|HK.01273|2026-12-28",
+  "breakout|HK.01379|2026-12-28",
+  "breakout|HK.01726|2026-12-28",
+  "breakout|HK.01933|2026-12-28",
+  "breakout|HK.01938|2026-12-28",
+  "volume_stable|HK.00061|2026-12-28",
+  "volume_stable|HK.00628|2026-12-28",
+  "volume_stable|HK.00777|2026-12-28",
+  "volume_stable|HK.00899|2026-12-28",
+  "volume_stable|HK.01689|2026-12-28",
+  "volume_stable|HK.01851|2026-12-28",
+  "volume_stable|HK.01872|2026-12-28",
+  "volume_stable|HK.02051|2026-12-28",
+  "volume_stable|HK.02271|2026-12-28",
+  "volume_stable|HK.02291|2026-12-28",
+  "volume_stable|HK.02337|2026-12-28",
+  "volume_stable|HK.02632|2026-12-28",
+  "volume_stable|HK.03848|2026-12-28",
+  "volume_stable|HK.09996|2026-12-28"
  ],
- "last_scan_date": "2026-12-24",
+ "last_scan_date": "2026-12-28",
  "last_scan_status": "partial",
- "last_scan_message": "掃描完成：候選 1756 隻（快取 1755、新下載 0），失敗 1 隻，日線過舊（停牌／無最新成交）81 隻，訊號 15 個（策略 2 個）。"
+ "last_scan_message": "掃描完成：候選 1762 隻（快取 1759、新下載 0），失敗 3 隻，日線過舊（停牌／無最新成交）81 隻，訊號 21 個（策略 2 個）。"
 }
