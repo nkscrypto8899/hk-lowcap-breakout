@@ -3,24 +3,24 @@
  "errors": [
   {
    "id": 3,
-   "code": "HK.09875",
+   "code": "HK.06678",
    "stage": "kline/signal",
    "message": "騰訊+新浪：RuntimeError: 騰訊日線失敗：ValueError: no day rows",
-   "created_at": "2026-12-28T20:25:03+00:00"
+   "created_at": "2026-12-29T17:38:48+00:00"
   },
   {
    "id": 2,
-   "code": "HK.03917",
+   "code": "HK.06155",
    "stage": "kline/signal",
    "message": "騰訊+新浪：RuntimeError: 騰訊日線失敗：ValueError: no day rows",
-   "created_at": "2026-12-28T20:24:44+00:00"
+   "created_at": "2026-12-29T17:38:30+00:00"
   },
   {
    "id": 1,
    "code": "HK.01863",
    "stage": "kline/signal",
    "message": "騰訊+新浪：RuntimeError: 騰訊日線失敗：ValueError: no day rows",
-   "created_at": "2026-12-28T20:24:19+00:00"
+   "created_at": "2026-12-29T17:38:05+00:00"
   }
  ]
 }

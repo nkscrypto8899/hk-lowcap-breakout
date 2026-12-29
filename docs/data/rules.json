@@ -1,11 +1,11 @@
 {
  "excel_path": "data/rules.xlsx",
  "excel_exists": true,
- "file_mtime": 1798488704.8058026,
+ "file_mtime": 1798565169.9307551,
  "meta": {
   "source_path": "data/rules.xlsx",
-  "imported_at": "2026-12-28T20:12:07+00:00",
-  "file_mtime": 1798488704.8058026,
+  "imported_at": "2026-12-29T17:26:31+00:00",
+  "file_mtime": 1798565169.9307551,
   "error_at": null
  },
  "errors": [],
