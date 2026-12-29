@@ -55,7 +55,7 @@ python -m unittest discover -p "test_*.py"
 請喺 `hk-lowcap-breakout` 內另開新 repo：
 
 ```powershell
-cd "C:\Users\Admin\Desktop\OpenCode Work\hk-lowcap-breakout"
+cd "C:\Users\Admin\Desktop\????\?????"
 git init -b main
 git add .
 git status            # 確認冇 data/app.db、data/cache、output/ 等

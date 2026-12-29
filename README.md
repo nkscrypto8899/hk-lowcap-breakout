@@ -13,7 +13,7 @@
 ## 2) 安裝
 
 ```powershell
-cd "C:\Users\Admin\Desktop\OpenCode Work\hk-lowcap-breakout\backend"
+cd "C:\Users\Admin\Desktop\????\?????\backend"
 python -m pip install -r requirements.txt
 ```
 
@@ -25,7 +25,7 @@ python -m pip install -r requirements.txt
 - 或手動：
 
 ```powershell
-cd "C:\Users\Admin\Desktop\OpenCode Work\hk-lowcap-breakout\backend"
+cd "C:\Users\Admin\Desktop\????\?????\backend"
 python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
@@ -129,7 +129,7 @@ code,name,time_key,open,close,high,low,volume,turnover,change_rate,date,amount,a
 ## 7) 預熱／更新日線快取（建議先做）
 
 ```powershell
-cd "C:\Users\Admin\Desktop\OpenCode Work\hk-lowcap-breakout\backend"
+cd "C:\Users\Admin\Desktop\????\?????\backend"
 
 # 依 settings 的市值範圍，更新全部候選快取（多線程）
 python prewarm.py --workers 4
