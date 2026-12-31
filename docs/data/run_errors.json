@@ -2,11 +2,18 @@
  "run_id": 1,
  "errors": [
   {
+   "id": 2,
+   "code": "HK.03927",
+   "stage": "kline/signal",
+   "message": "騰訊+新浪：RuntimeError: 騰訊日線失敗：ValueError: no day rows",
+   "created_at": "2026-12-31T17:33:56+00:00"
+  },
+  {
    "id": 1,
    "code": "HK.01863",
    "stage": "kline/signal",
    "message": "騰訊+新浪：RuntimeError: 騰訊日線失敗：ValueError: no day rows",
-   "created_at": "2026-12-30T17:22:52+00:00"
+   "created_at": "2026-12-31T17:33:35+00:00"
   }
  ]
 }
