@@ -12,7 +12,7 @@
   "by_source": {
    "tencent_sina_qfq": 1765
   },
-  "updated_at": "2027-01-01T01:34:00+08:00"
+  "updated_at": "2027-01-02T01:40:37+08:00"
  },
  "settings": {
   "data_source_order": "tencent_sina",
@@ -31,11 +31,11 @@
   "timezone": "Asia/Hong_Kong"
  },
  "ok": true,
- "generated_at": "2026-12-31T17:34:01+00:00",
- "generated_at_hkt": "2027-01-01 01:34 HKT",
+ "generated_at": "2027-01-01T17:40:37+00:00",
+ "generated_at_hkt": "2027-01-02 01:40 HKT",
  "latest_run": {
-  "started_at": "2026-12-31T17:32:17+00:00",
-  "finished_at": "2026-12-31T17:34:00+00:00",
+  "started_at": "2027-01-01T17:38:59+00:00",
+  "finished_at": "2027-01-01T17:40:37+00:00",
   "status": "partial",
   "trigger_type": "schedule",
   "universe_count": 2447,
